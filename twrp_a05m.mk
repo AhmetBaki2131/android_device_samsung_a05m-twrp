@@ -18,7 +18,6 @@
 # Inherit from a05m device
 $(call inherit-product, device/samsung/a05m/device.mk)
 
-PRODUCT_SHIPPING_API_LEVEL := 33
 PRODUCT_DEVICE := a05m
 PRODUCT_NAME := twrp_a05m
 PRODUCT_MODEL := SM-A055F
