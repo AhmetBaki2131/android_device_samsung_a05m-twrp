@@ -56,3 +56,7 @@ fi
 if [ -n "${FOX_BUILD_LOG_FILE:-}" ] && [ -f "$FOX_BUILD_LOG_FILE" ]; then
     export | grep -E " (FOX_|OF_|TARGET_|TW_)" >> "$FOX_BUILD_LOG_FILE"
 fi
+
+# This file is sourced by envsetup under `set -e`. Keep optional checks above
+# from becoming the script's exit status when their conditions are false.
+true
