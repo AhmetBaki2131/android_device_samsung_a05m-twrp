@@ -1,0 +1,102 @@
+name: Build OrangeFox for Galaxy A05
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orangefox-a05m-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Maximize runner disk space
+        uses: easimon/maximize-build-space@v10
+        with:
+          root-reserve-mb: 1024
+          temp-reserve-mb: 100
+          swap-size-mb: 8192
+          remove-dotnet: "true"
+          remove-android: "true"
+          remove-haskell: "true"
+          remove-codeql: "true"
+          remove-docker-images: "true"
+
+      - name: Check out the local OrangeFox device tree
+        uses: actions/checkout@v4
+        with:
+          path: device-tree
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            aria2 bc bison build-essential ccache curl flex g++-multilib \
+            gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses-dev \
+            lib32readline-dev lib32z1-dev libelf-dev liblz4-tool libncurses6 \
+            libncurses-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils \
+            lzop openjdk-11-jdk pngcrush rsync schedtool squashfs-tools \
+            xsltproc zip zlib1g-dev
+
+      - name: Sync OrangeFox sources
+        env:
+          FOX_BRANCH: "12.1"
+        run: |
+          git clone --depth=1 https://gitlab.com/OrangeFox/sync.git "$GITHUB_WORKSPACE/fox-sync"
+          bash "$GITHUB_WORKSPACE/fox-sync/orangefox_sync.sh" \
+            --branch "$FOX_BRANCH" \
+            --path "$GITHUB_WORKSPACE/fox"
+
+      - name: Install A05 device trees
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/fox/device/samsung/a05m"
+          rsync -a --delete --exclude=.git \
+            "$GITHUB_WORKSPACE/device-tree/" \
+            "$GITHUB_WORKSPACE/fox/device/samsung/a05m/"
+          git clone --depth=1 \
+            https://github.com/samsung-a05m/android_recovery_samsung_mt6768-common.git \
+            "$GITHUB_WORKSPACE/fox/device/samsung/mt6768-common"
+
+      - name: Build recovery image
+        working-directory: fox
+        shell: bash
+        run: |
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE=a05m
+          export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
+          export LC_ALL=C
+          export USE_CCACHE=1
+          export CCACHE_DIR="$GITHUB_WORKSPACE/.ccache"
+          ccache -M 8G
+
+          source build/envsetup.sh
+          source device/samsung/a05m/vendorsetup.sh
+          lunch twrp_a05m-eng
+          mka -j2 adbd recoveryimage 2>&1 | tee "$GITHUB_WORKSPACE/orangefox-build.log"
+
+      - name: Collect build outputs
+        if: always()
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          cp -f "$GITHUB_WORKSPACE/orangefox-build.log" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE/fox/out/target/product/a05m" -maxdepth 1 -type f \
+            \( -name 'OrangeFox*.zip' -o -name 'OrangeFox*.img' -o -name 'recovery.img' \) \
+            -exec cp -f {} "$GITHUB_WORKSPACE/artifacts/" \; 2>/dev/null || true
+          sha256sum "$GITHUB_WORKSPACE/artifacts/"* > "$GITHUB_WORKSPACE/artifacts/SHA256SUMS" 2>/dev/null || true
+          df -h
+
+      - name: Upload OrangeFox artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-a05m-12.1-${{ github.run_number }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
