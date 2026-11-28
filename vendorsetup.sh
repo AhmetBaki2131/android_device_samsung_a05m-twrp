@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # OrangeFox Recovery configuration for Samsung Galaxy A05 (a05m).
 
-set -u
-
 DEVICE_PATH="device/samsung/a05m"
 COMMON_PATH="device/samsung/mt6768-common"
 
