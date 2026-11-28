@@ -1,7 +1,6 @@
 blk-sec-common.ko
 blk-sec-stats.ko
 ssg.ko
-bootprof.ko
 sec_debug.ko
 sec_extra_info.ko
 mrdump.ko
@@ -57,7 +56,6 @@ emiisu.ko
 emictrl.ko
 emi-dummy.ko
 8250_mtk.ko
-regulator-vibrator.ko
 rtc-mt6397.ko
 phy-generic.ko
 phy-mtk-tphy.ko
@@ -184,3 +182,10 @@ arm_dsu_pmu.ko
 wt_rp_value.ko
 wt_secboot_fuse.ko
 wt_em_status.ko
+sec_cmd.ko
+chipone-tddi.ko
+v4l2-flash-led-class.ko
+flashlight.ko
+mtk-pwm.ko
+leds-mt6370-flash.ko
+flashlights-ocp8111.ko

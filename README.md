@@ -33,6 +33,7 @@ The expected image is under `out/target/product/a05m/`.
   dependencies are added and tested on-device.
 - Flashing, backup/restore, MTP, external SD/OTG, fastbootd, touch, brightness
   and vibration must be tested on a real SM-A055F/SM-A055M before release.
-- The `prebuilt-163` kernel/module set is not used because it failed to boot on
-  the tested firmware. CI keeps the original recovery kernel and DT images.
+- The recovery kernel, DTB and module set come from the tested
+  `YAAP-a05m-6.6.162-SukiSU-Nova-TWRP` package. Only the active Chipone touch
+  and flashlight module chains are requested at recovery startup.
 - This configuration is intentionally marked `Unofficial`.

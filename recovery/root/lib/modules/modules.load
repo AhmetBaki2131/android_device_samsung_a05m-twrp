@@ -1,4 +1,3 @@
-bootprof.ko
 sec_debug.ko
 sec_extra_info.ko
 mrdump.ko
