@@ -65,6 +65,42 @@ jobs:
             https://github.com/samsung-a05m/android_recovery_samsung_mt6768-common.git \
             "$GITHUB_WORKSPACE/fox/device/samsung/mt6768-common"
 
+          # Keep the GKI, DT images and recovery modules on the same build.
+          git clone --depth=1 --branch prebuilt-163 \
+            https://github.com/samsung-a05m/android_device_samsung_a05m-kernel.git \
+            "$GITHUB_WORKSPACE/a05m-kernel-prebuilt"
+
+          install -m 0644 "$GITHUB_WORKSPACE/a05m-kernel-prebuilt/Image.gz" \
+            "$GITHUB_WORKSPACE/fox/device/samsung/a05m/prebuilt/kernel"
+          install -m 0644 "$GITHUB_WORKSPACE/a05m-kernel-prebuilt/dtb.img" \
+            "$GITHUB_WORKSPACE/fox/device/samsung/a05m/prebuilt/dtb.img"
+          install -m 0644 "$GITHUB_WORKSPACE/a05m-kernel-prebuilt/dtbo.img" \
+            "$GITHUB_WORKSPACE/fox/device/samsung/a05m/prebuilt/dtbo.img"
+
+          module_dir="$GITHUB_WORKSPACE/fox/device/samsung/a05m/recovery/root/lib/modules"
+          rsync -a --delete "$GITHUB_WORKSPACE/a05m-kernel-prebuilt/recovery/" "$module_dir/"
+
+          touch_modules=(
+            sec_cmd.ko
+            chipone-tddi.ko
+            gcore_tp.ko
+            focaltech_tp.ko
+            nt36528_tp.ko
+            omnivision_tcm_core_module.ko
+          )
+          for module in "${touch_modules[@]}"; do
+            install -m 0644 \
+              "$GITHUB_WORKSPACE/a05m-kernel-prebuilt/vendor_dlkm/$module" \
+              "$module_dir/$module"
+            grep -qxF "$module" "$module_dir/modules.load.recovery" || \
+              echo "$module" >> "$module_dir/modules.load.recovery"
+          done
+
+          grep -E '/(sec_cmd|chipone-tddi|gcore_tp|focaltech_tp|nt36528_tp|omnivision_tcm_core_module)\.ko:' \
+            "$GITHUB_WORKSPACE/a05m-kernel-prebuilt/vendor_dlkm/modules.dep" \
+            | sed 's#/vendor/lib/modules/#/lib/modules/#g' \
+            >> "$module_dir/modules.dep"
+
       - name: Build recovery image
         working-directory: fox
         shell: bash

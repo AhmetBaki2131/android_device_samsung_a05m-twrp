@@ -66,9 +66,10 @@ TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.k
 # A05 TWRP spesific
 TW_MTP_DEVICE := "Galaxy A05"
 TW_FRAMERATE := 60
-TW_Y_OFFSET := 50
-TW_H_OFFSET := -50
+TW_Y_OFFSET := 0
+TW_H_OFFSET := 0
 TW_MAX_BRIGHTNESS := 255
+TW_INCLUDE_FB2PNG := true
 
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
