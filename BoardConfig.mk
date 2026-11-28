@@ -61,7 +61,7 @@ BOARD_BOOTIMAGE_PARTITION_SIZE := 80740352
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
 
 # GKIs hack
-TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.ko nt36528_tp.ko omnivision_tcm_core_module.ko"
+TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.ko nt36528_tp.ko omnivision_tcm_core_module.ko v4l2-flash-led-class.ko flashlight.ko mtk-pwm.ko leds-mt6370-flash.ko flashlights-ocp8111.ko"
 
 # A05 TWRP spesific
 TW_MTP_DEVICE := "Galaxy A05"

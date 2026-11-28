@@ -80,15 +80,20 @@ jobs:
           module_dir="$GITHUB_WORKSPACE/fox/device/samsung/a05m/recovery/root/lib/modules"
           rsync -a --delete "$GITHUB_WORKSPACE/a05m-kernel-prebuilt/recovery/" "$module_dir/"
 
-          touch_modules=(
+          recovery_extra_modules=(
             sec_cmd.ko
             chipone-tddi.ko
             gcore_tp.ko
             focaltech_tp.ko
             nt36528_tp.ko
             omnivision_tcm_core_module.ko
+            v4l2-flash-led-class.ko
+            flashlight.ko
+            mtk-pwm.ko
+            leds-mt6370-flash.ko
+            flashlights-ocp8111.ko
           )
-          for module in "${touch_modules[@]}"; do
+          for module in "${recovery_extra_modules[@]}"; do
             install -m 0644 \
               "$GITHUB_WORKSPACE/a05m-kernel-prebuilt/vendor_dlkm/$module" \
               "$module_dir/$module"
@@ -96,7 +101,7 @@ jobs:
               echo "$module" >> "$module_dir/modules.load.recovery"
           done
 
-          grep -E '/(sec_cmd|chipone-tddi|gcore_tp|focaltech_tp|nt36528_tp|omnivision_tcm_core_module)\.ko:' \
+          grep -E '/(sec_cmd|chipone-tddi|gcore_tp|focaltech_tp|nt36528_tp|omnivision_tcm_core_module|v4l2-flash-led-class|flashlight|mtk-pwm|leds-mt6370-flash|flashlights-ocp8111)\.ko:' \
             "$GITHUB_WORKSPACE/a05m-kernel-prebuilt/vendor_dlkm/modules.dep" \
             | sed 's#/vendor/lib/modules/#/lib/modules/#g' \
             >> "$module_dir/modules.dep"
