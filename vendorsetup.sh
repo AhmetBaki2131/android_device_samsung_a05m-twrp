@@ -45,12 +45,18 @@ export OF_DONT_PATCH_ENCRYPTED_DEVICE=1
 # Apply the shared Samsung JDM patches once when building a full source tree.
 if [ -f "$COMMON_PATH/patches/01.TWRP-Samsung-JDM-Vibration.patch" ] && \
    ! grep -q "USE_SAMSUNG_JDM_HAPTICS" bootable/recovery/minuitwrp/events.cpp 2>/dev/null; then
-    patch -p1 --no-backup-if-mismatch < "$COMMON_PATH/patches/01.TWRP-Samsung-JDM-Vibration.patch"
+    if ! patch --forward -p1 --no-backup-if-mismatch \
+        < "$COMMON_PATH/patches/01.TWRP-Samsung-JDM-Vibration.patch"; then
+        echo "Warning: Samsung JDM vibration patch returned a non-zero status; continuing with applied hunks." >&2
+    fi
 fi
 
 if [ -f "$COMMON_PATH/patches/02.TWRP-Add-Max-Vibration-Intensity.patch" ] && \
    ! grep -q "max_vibration_intensity" bootable/recovery/minuitwrp/events.cpp 2>/dev/null; then
-    patch -p1 --no-backup-if-mismatch < "$COMMON_PATH/patches/02.TWRP-Add-Max-Vibration-Intensity.patch"
+    if ! patch --forward -p1 --no-backup-if-mismatch \
+        < "$COMMON_PATH/patches/02.TWRP-Add-Max-Vibration-Intensity.patch"; then
+        echo "Warning: maximum vibration patch returned a non-zero status; continuing with applied hunks." >&2
+    fi
 fi
 
 if [ -n "${FOX_BUILD_LOG_FILE:-}" ] && [ -f "$FOX_BUILD_LOG_FILE" ]; then
