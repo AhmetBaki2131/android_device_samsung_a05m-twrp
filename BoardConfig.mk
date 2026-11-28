@@ -32,7 +32,6 @@ TARGET_SCREEN_WIDTH := 720
 TARGET_SCREEN_HEIGHT := 1600
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_USES_VULKAN := true
-TW_THEME := portrait_hdpi
 
 # Kernel
 BOARD_BOOTIMG_HEADER_VERSION := 2
@@ -64,11 +63,10 @@ BOARD_BOOTIMAGE_PARTITION_SIZE := 80740352
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
 
 # GKIs hack
-TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.ko nt36528_tp.ko omnivision_tcm_core_module.ko v4l2-flash-led-class.ko flashlight.ko mtk-pwm.ko leds-mt6370-flash.ko flashlights-ocp8111.ko"
+TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.ko nt36528_tp.ko omnivision_tcm_core_module.ko"
 
 # A05 TWRP spesific
 TW_MTP_DEVICE := "Galaxy A05"
-TW_FRAMERATE := 60
 TW_Y_OFFSET := 0
 TW_H_OFFSET := 0
 TW_MAX_BRIGHTNESS := 255

@@ -33,8 +33,6 @@ The expected image is under `out/target/product/a05m/`.
   dependencies are added and tested on-device.
 - Flashing, backup/restore, MTP, external SD/OTG, fastbootd, touch, brightness
   and vibration must be tested on a real SM-A055F/SM-A055M before release.
-- CI replaces the legacy recovery kernel/module mix with the matching
-  `prebuilt-163` kernel, DT images and recovery modules from the Samsung A05
-  organization. Touch and flashlight modules are loaded from the same prebuilt
-  set.
+- The `prebuilt-163` kernel/module set is not used because it failed to boot on
+  the tested firmware. CI keeps the original recovery kernel and DT images.
 - This configuration is intentionally marked `Unofficial`.
