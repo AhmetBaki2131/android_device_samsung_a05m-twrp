@@ -50,7 +50,8 @@ jobs:
           FOX_BRANCH: "12.1"
         run: |
           git clone --depth=1 https://gitlab.com/OrangeFox/sync.git "$GITHUB_WORKSPACE/fox-sync"
-          bash "$GITHUB_WORKSPACE/fox-sync/orangefox_sync.sh" \
+          cd "$GITHUB_WORKSPACE/fox-sync"
+          bash ./orangefox_sync.sh \
             --branch "$FOX_BRANCH" \
             --path "$GITHUB_WORKSPACE/fox"
 
