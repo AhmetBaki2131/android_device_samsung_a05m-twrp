@@ -77,7 +77,15 @@ jobs:
           export CCACHE_DIR="$GITHUB_WORKSPACE/.ccache"
           ccache -M 8G
 
+          # Android's envsetup is intended to be sourced interactively and some
+          # OrangeFox vendor hooks return a harmless non-zero status. Do not let
+          # the runner's implicit `bash -e` abort before lunch can validate the
+          # actual build configuration.
+          set +e
           source build/envsetup.sh
+          envsetup_status=$?
+          set -e
+          echo "envsetup completed with status $envsetup_status; validating with lunch"
           lunch twrp_a05m-eng
           mka -j2 adbd recoveryimage 2>&1 | tee "$GITHUB_WORKSPACE/orangefox-build.log"
 
