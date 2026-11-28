@@ -32,6 +32,10 @@ TARGET_SCREEN_WIDTH := 720
 TARGET_SCREEN_HEIGHT := 1600
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_USES_VULKAN := true
+# Avoid a panel blank/unblank cycle while OrangeFox is still switching GUI
+# packages. The A05 panel is already initialized by the recovery kernel.
+TW_SCREEN_BLANK_ON_BOOT := false
+TW_NO_SCREEN_BLANK := true
 
 # Kernel
 BOARD_BOOTIMG_HEADER_VERSION := 2

@@ -41,11 +41,13 @@ jobs:
           tree="$GITHUB_WORKSPACE/device-tree"
           flags="$tree/recovery/root/system/etc/twrp.flags"
           modules="$tree/recovery/root/lib/modules"
+          recovery_init="$tree/recovery/root/init.recovery.mt6768.rc"
 
           test -s "$tree/prebuilt/kernel"
           test -s "$tree/prebuilt/dtb.img"
           test -s "$flags"
           test -s "$modules/modules.load.recovery"
+          test -s "$recovery_init"
 
           duplicates="$(awk '/^\// { count[$1]++ } END { for (path in count) if (count[path] > 1) print path }' "$flags")"
           if [ -n "$duplicates" ]; then
@@ -72,6 +74,11 @@ jobs:
           grep -q '^/protect2[[:space:]]\+emmc[[:space:]]\+/dev/block/by-name/protect2' "$flags"
           if grep -q 'fileencryption=' "$flags"; then
             echo "twrp.flags advertises FBE while the common tree disables crypto"
+            exit 1
+          fi
+
+          if grep -q 'cmode 2' "$recovery_init"; then
+            echo "Recovery init forces the MUSB controller out of OTG host mode"
             exit 1
           fi
 
