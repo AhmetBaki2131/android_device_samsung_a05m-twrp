@@ -62,8 +62,7 @@ endif
 BOARD_BOOTIMAGE_PARTITION_SIZE := 80740352
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
 
-# Modules observed on the tested SM-A055F with the 6.6.162 kernel.
-TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko v4l2-flash-led-class.ko flashlight.ko mtk-pwm.ko leds-mt6370-flash.ko flashlights-ocp8111.ko"
+# The matching modules are loaded once by init through modules.load.recovery.
 
 # A05 TWRP spesific
 TW_MTP_DEVICE := "Galaxy A05"
