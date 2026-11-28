@@ -18,5 +18,10 @@ LOCAL_PATH := device/samsung/a05m
 
 include device/samsung/mt6768-common/mt6768.mk
 
+# The common tree ships a generic partition flag file. Replace it with the
+# A05-specific version below so /data, /persist and the Samsung protect
+# partitions are described consistently.
+PRODUCT_COPY_FILES := $(filter-out %:recovery/root/system/etc/twrp.flags,$(PRODUCT_COPY_FILES))
+
 # Copy the files
 PRODUCT_COPY_FILES += $(call find-copy-subdir-files,*,device/samsung/a05m/recovery/root,recovery/root)

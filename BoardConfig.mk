@@ -64,7 +64,7 @@ BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
 
 # The matching modules are loaded once by init through modules.load.recovery.
 
-# A05 TWRP spesific
+# A05 TWRP specific
 TW_MTP_DEVICE := "Galaxy A05"
 TW_Y_OFFSET := 0
 TW_H_OFFSET := 0

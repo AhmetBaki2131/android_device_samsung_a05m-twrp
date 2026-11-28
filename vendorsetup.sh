@@ -27,7 +27,6 @@ export OF_SCREEN_H=1600
 export OF_USE_LPTOOLS=1
 export OF_USE_TWRP_SAR_DETECT=1
 export OF_PATCH_AVB20=1
-export OF_DEVICE_WITHOUT_PERSIST=1
 export OF_NO_SPLASH_CHANGE=1
 export OF_NO_ADDITIONAL_MIUI_PROPS_CHECK=1
 export OF_QUICK_BACKUP_LIST="/boot;/recovery;/dtbo;/vbmeta;/vendor_boot;"
@@ -39,7 +38,8 @@ export OF_USE_MAGISKBOOT=1
 export OF_USE_MAGISKBOOT_FOR_ALL_PATCHES=1
 export OF_FORCE_PREBUILT_KERNEL=1
 
-# The inherited common tree currently disables crypto/FBE.
+# The inherited common tree disables crypto/FBE. Keep OrangeFox aligned with
+# that choice; the A05-specific twrp.flags must not advertise FBE either.
 export OF_DONT_PATCH_ENCRYPTED_DEVICE=1
 
 # Apply the shared Samsung JDM patches once when building a full source tree.

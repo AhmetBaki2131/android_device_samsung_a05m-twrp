@@ -34,6 +34,47 @@ jobs:
           path: device-tree
           fetch-depth: 1
 
+      - name: Validate A05 device tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          tree="$GITHUB_WORKSPACE/device-tree"
+          flags="$tree/recovery/root/system/etc/twrp.flags"
+          modules="$tree/recovery/root/lib/modules"
+
+          test -s "$tree/prebuilt/kernel"
+          test -s "$tree/prebuilt/dtb.img"
+          test -s "$flags"
+          test -s "$modules/modules.load.recovery"
+
+          duplicates="$(awk '/^\// { count[$1]++ } END { for (path in count) if (count[path] > 1) print path }' "$flags")"
+          if [ -n "$duplicates" ]; then
+            echo "Duplicate recovery mount points:"
+            echo "$duplicates"
+            exit 1
+          fi
+
+          duplicate_modules="$(sort "$modules/modules.load.recovery" | uniq -d)"
+          if [ -n "$duplicate_modules" ]; then
+            echo "Duplicate entries in modules.load.recovery:"
+            echo "$duplicate_modules"
+            exit 1
+          fi
+
+          while IFS= read -r module; do
+            test -f "$modules/$module" || {
+              echo "Missing recovery module: $module"
+              exit 1
+            }
+          done < "$modules/modules.load.recovery"
+
+          grep -q '^/persist[[:space:]]\+ext4[[:space:]]\+/dev/block/by-name/persist' "$flags"
+          grep -q '^/protect2[[:space:]]\+emmc[[:space:]]\+/dev/block/by-name/protect2' "$flags"
+          if grep -q 'fileencryption=' "$flags"; then
+            echo "twrp.flags advertises FBE while the common tree disables crypto"
+            exit 1
+          fi
+
       - name: Install build dependencies
         run: |
           sudo apt-get clean

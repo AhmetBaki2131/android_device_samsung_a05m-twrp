@@ -28,12 +28,13 @@ The expected image is under `out/target/product/a05m/`.
 
 ## Current limitations
 
-- `/data` decryption is not enabled in the inherited common tree. Internal
-  storage remains encrypted until the correct Samsung/MediaTek Android 15 FBE
-  dependencies are added and tested on-device.
+- `/data` decryption is not enabled in the inherited common tree. Encrypted
+  userdata requires matching Samsung/MediaTek FBE support; unencrypted
+  userdata remains mountable without advertising unsupported crypto flags.
 - Flashing, backup/restore, MTP, external SD/OTG, fastbootd, touch, brightness
   and vibration must be tested on a real SM-A055F/SM-A055M before release.
 - The recovery kernel, DTB and module set come from the tested
-  `YAAP-a05m-6.6.162-SukiSU-Nova-TWRP` package. Only the active Chipone touch
-  and flashlight module chains are requested at recovery startup.
+  `YAAP-a05m-6.6.162-SukiSU-Nova-TWRP` package. Recovery uses the package's
+  dependency-complete module list, including the active Chipone touch and
+  flashlight chains.
 - This configuration is intentionally marked `Unofficial`.
