@@ -74,6 +74,10 @@ TW_Y_OFFSET := 0
 TW_H_OFFSET := 0
 TW_MAX_BRIGHTNESS := 255
 TW_INCLUDE_FB2PNG := true
+# Keep logcat available for hardware bring-up, but avoid recording every input
+# event in normal recovery use. Event logging adds unnecessary work on the A05
+# and was only useful while initially identifying the touch device.
+TWRP_EVENT_LOGGING := false
 
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop

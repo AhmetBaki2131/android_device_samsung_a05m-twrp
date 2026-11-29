@@ -51,6 +51,7 @@ jobs:
 
           grep -q '^export OF_SCREEN_H=2400$' "$tree/vendorsetup.sh"
           grep -q '^export OF_DISABLE_MIUI_SPECIFIC_FEATURES=1$' "$tree/vendorsetup.sh"
+          grep -q '^TWRP_EVENT_LOGGING := false$' "$tree/BoardConfig.mk"
 
           duplicates="$(awk '/^\// { count[$1]++ } END { for (path in count) if (count[path] > 1) print path }' "$flags")"
           if [ -n "$duplicates" ]; then
@@ -72,6 +73,24 @@ jobs:
               exit 1
             }
           done < "$modules/modules.load.recovery"
+
+          for required_module in \
+            chipone-tddi.ko sec_cmd.ko \
+            musb_hdrc.ko musb_main.ko extcon-mtk-usb.ko \
+            v4l2-flash-led-class.ko flashlight.ko flashlights-ocp8111.ko; do
+            grep -qx "$required_module" "$modules/modules.load.recovery" || {
+              echo "Critical recovery module is not loaded: $required_module"
+              exit 1
+            }
+          done
+
+          while IFS= read -r dependency; do
+            test -f "$modules/$dependency" || {
+              echo "Missing module dependency: $dependency"
+              exit 1
+            }
+          done < <(awk -F: '{ print $1; print $2 }' "$modules/modules.dep" | \
+            tr ' ' '\n' | sed -n 's#^.*/##p' | sort -u)
 
           grep -q '^/persist[[:space:]]\+ext4[[:space:]]\+/dev/block/by-name/persist' "$flags"
           grep -q '^/protect2[[:space:]]\+emmc[[:space:]]\+/dev/block/by-name/protect2' "$flags"
