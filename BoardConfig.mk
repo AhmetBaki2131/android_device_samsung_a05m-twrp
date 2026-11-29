@@ -31,7 +31,10 @@ TARGET_SCREEN_DENSITY := 300
 TARGET_SCREEN_WIDTH := 720
 TARGET_SCREEN_HEIGHT := 1600
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
-TARGET_USES_VULKAN := true
+# OrangeFox renders through minuitwrp/pixelflinger and presents with DRM on
+# this device; declaring Vulkan does not accelerate the GUI and only pulls in
+# graphics components that recovery never uses.
+TARGET_USES_VULKAN :=
 # Avoid a panel blank/unblank cycle while OrangeFox is still switching GUI
 # packages. The A05 panel is already initialized by the recovery kernel.
 TW_SCREEN_BLANK_ON_BOOT := false
@@ -78,6 +81,14 @@ TW_INCLUDE_FB2PNG := true
 # event in normal recovery use. Event logging adds unnecessary work on the A05
 # and was only useful while initially identifying the touch device.
 TWRP_EVENT_LOGGING := false
+
+# Trim non-resident debugging/scripting features inherited from mt6768-common.
+# Native recovery.log remains available, while Python and Android logd are not
+# needed for flashing, backup, MTP, OTG, fastbootd or Samsung download mode.
+TW_INCLUDE_PYTHON :=
+TW_EXCLUDE_PYTHON := true
+TWRP_INCLUDE_LOGCAT :=
+TARGET_USES_LOGD :=
 
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop

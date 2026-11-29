@@ -52,6 +52,10 @@ jobs:
           grep -q '^export OF_SCREEN_H=2400$' "$tree/vendorsetup.sh"
           grep -q '^export OF_DISABLE_MIUI_SPECIFIC_FEATURES=1$' "$tree/vendorsetup.sh"
           grep -q '^TWRP_EVENT_LOGGING := false$' "$tree/BoardConfig.mk"
+          grep -q '^TARGET_USES_VULKAN :=$' "$tree/BoardConfig.mk"
+          grep -q '^TW_EXCLUDE_PYTHON := true$' "$tree/BoardConfig.mk"
+          grep -q '^TWRP_INCLUDE_LOGCAT :=$' "$tree/BoardConfig.mk"
+          grep -q '^TARGET_USES_LOGD :=$' "$tree/BoardConfig.mk"
 
           duplicates="$(awk '/^\// { count[$1]++ } END { for (path in count) if (count[path] > 1) print path }' "$flags")"
           if [ -n "$duplicates" ]; then
