@@ -23,12 +23,19 @@ export TARGET_DEVICE_ALT="a05m,a055m,a055f,SM-A055F,SM-A055M"
 export FOX_TARGET_DEVICES="a05m,a055m,a055f,SM-A055F,SM-A055M"
 
 export FOX_RECOVERY_INSTALL_PARTITION="/dev/block/by-name/recovery"
-export OF_SCREEN_H=1600
+# OrangeFox uses a 1080-wide virtual canvas for non-16:9 displays. The A05
+# panel is 20:9, so the documented value is 20 * 120 rather than the physical
+# 1600-pixel panel height.
+export OF_SCREEN_H=2400
+export OF_STATUS_INDENT_LEFT=48
+export OF_STATUS_INDENT_RIGHT=48
 export OF_USE_LPTOOLS=1
 export OF_USE_TWRP_SAR_DETECT=1
 export OF_PATCH_AVB20=1
 export OF_NO_SPLASH_CHANGE=1
 export OF_NO_ADDITIONAL_MIUI_PROPS_CHECK=1
+export OF_DISABLE_MIUI_SPECIFIC_FEATURES=1
+export OF_NO_MIUI_PATCH_WARNING=1
 export OF_QUICK_BACKUP_LIST="/boot;/recovery;/dtbo;/vbmeta;/vendor_boot;"
 
 # No device makefile currently appends Samsung's SEANDROIDENFORCE footer.
