@@ -71,6 +71,22 @@ jobs:
             exit 1
           fi
 
+          module_count="$(wc -l < "$modules/modules.load.recovery")"
+          if [ "$module_count" -gt 100 ]; then
+            echo "Recovery module set grew beyond the audited A05 closure: $module_count"
+            exit 1
+          fi
+
+          for debug_module in aee_hangdet.ko clkdbg-mt6768.ko \
+            pinctrl-mtk-common-v2_debug.ko emi-dummy.ko iommu_test.ko \
+            aee_rs.ko dbg_error_flag.ko; do
+            if grep -qx "$debug_module" "$modules/modules.load" || \
+               grep -qx "$debug_module" "$modules/modules.load.recovery"; then
+              echo "Unneeded recovery debug module is still loaded: $debug_module"
+              exit 1
+            fi
+          done
+
           while IFS= read -r module; do
             test -f "$modules/$module" || {
               echo "Missing recovery module: $module"
@@ -114,6 +130,8 @@ jobs:
           grep -q '^on property:vendor.all.modules.ready=1$' "$recovery_init"
           grep -q 'policy0/scaling_min_freq 900000' "$recovery_init"
           grep -q 'policy6/scaling_min_freq 1200000' "$recovery_init"
+          grep -q 'flashlight_torch /tmp/orangefox-flashlight/brightness' "$recovery_init"
+          grep -q 'OF_FL_PATH1="/tmp/orangefox-flashlight"' vendorsetup.sh
 
       - name: Install build dependencies
         run: |

@@ -38,6 +38,13 @@ export OF_DISABLE_MIUI_SPECIFIC_FEATURES=1
 export OF_NO_MIUI_PATCH_WARNING=1
 export OF_QUICK_BACKUP_LIST="/boot;/recovery;/dtbo;/vbmeta;/vendor_boot;"
 
+# OrangeFox expects a LED-class directory containing a file named
+# "brightness". Samsung's A05 flashlight driver exposes the same control as
+# flashlight_torch, so init.recovery.mt6768.rc provides this compatibility
+# directory after the vendor modules are loaded.
+export OF_FLASHLIGHT_ENABLE=1
+export OF_FL_PATH1="/tmp/orangefox-flashlight"
+
 # No device makefile currently appends Samsung's SEANDROIDENFORCE footer.
 export FOX_USE_SAMSUNG_SPECIAL=1
 
