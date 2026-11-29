@@ -107,6 +107,9 @@ jobs:
           grep -q '^on property:sys.usb.state=none$' "$recovery_init"
           grep -q '^on property:init.svc.adbd=running$' "$recovery_init"
           grep -q 'setprop sys.usb.ffs.ready 1' "$recovery_init"
+          grep -q '^on property:vendor.all.modules.ready=1$' "$recovery_init"
+          grep -q 'policy0/scaling_min_freq 900000' "$recovery_init"
+          grep -q 'policy6/scaling_min_freq 1200000' "$recovery_init"
 
       - name: Install build dependencies
         run: |
