@@ -26,6 +26,22 @@ on post-fs
     write /sys/class/usb_notify/usb_control/usb_data_enabled 1
     write /sys/class/usb_notify/usb_control/usb_sl 0
 
+# Recovery excludes Android's default USB init, so explicitly reset the gadget
+# before bringing up ADB. Waiting for the "none" state prevents stale configfs
+# links from leaving adbd running without exposing an ADB USB interface.
+on boot
+    setprop sys.usb.controller "musb-hdrc"
+    setprop sys.usb.config none
+
+on property:sys.usb.state=none
+    setprop sys.usb.config adb
+
+# Some recovery adbd builds do not publish the FunctionFS-ready property even
+# after opening the endpoints. The configfs USB script binds the UDC on this
+# property, so mirror the running service state as a recovery-only fallback.
+on property:init.svc.adbd=running
+    setprop sys.usb.ffs.ready 1
+
 service stk_rec_bypass /system/bin/stk_rec_bypass
     oneshot
     disabled

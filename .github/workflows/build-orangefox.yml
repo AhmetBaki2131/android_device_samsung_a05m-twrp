@@ -104,6 +104,10 @@ jobs:
             exit 1
           fi
 
+          grep -q '^on property:sys.usb.state=none$' "$recovery_init"
+          grep -q '^on property:init.svc.adbd=running$' "$recovery_init"
+          grep -q 'setprop sys.usb.ffs.ready 1' "$recovery_init"
+
       - name: Install build dependencies
         run: |
           sudo apt-get clean
