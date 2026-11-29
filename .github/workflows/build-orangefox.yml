@@ -196,6 +196,8 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
           cp -f "$GITHUB_WORKSPACE/orangefox-build.log" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
+          cp -f "$GITHUB_WORKSPACE/device-tree/prebuilt/kernel" \
+            "$GITHUB_WORKSPACE/artifacts/kernel-a05m-6.6.162" 2>/dev/null || true
           find "$GITHUB_WORKSPACE/fox/out/target/product/a05m" -maxdepth 1 -type f \
             \( -name 'OrangeFox*.zip' -o -name 'OrangeFox*.img' -o -name 'recovery.img' \) \
             -exec cp -f {} "$GITHUB_WORKSPACE/artifacts/" \; 2>/dev/null || true

@@ -93,6 +93,7 @@ chipone-tddi.ko
 flashlight.ko
 mtk-pwm.ko
 flashlights-ocp8111.ko
+v4l2-flash-led-class.ko
 clk-fmeter-mt6768.ko
 clk-mt6768-pg.ko
 clk-mt6768.ko
