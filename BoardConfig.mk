@@ -31,6 +31,7 @@ TARGET_SCREEN_DENSITY := 300
 TARGET_SCREEN_WIDTH := 720
 TARGET_SCREEN_HEIGHT := 1600
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+TW_FRAMERATE := 60
 # OrangeFox renders through minuitwrp/pixelflinger and presents with DRM on
 # this device; declaring Vulkan does not accelerate the GUI and only pulls in
 # graphics components that recovery never uses.

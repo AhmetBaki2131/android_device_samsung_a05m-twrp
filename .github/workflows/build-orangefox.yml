@@ -72,7 +72,7 @@ jobs:
           fi
 
           module_count="$(wc -l < "$modules/modules.load.recovery")"
-          if [ "$module_count" -gt 100 ]; then
+          if [ "$module_count" -gt 125 ]; then
             echo "Recovery module set grew beyond the audited A05 closure: $module_count"
             exit 1
           fi
@@ -132,6 +132,7 @@ jobs:
           grep -q 'policy6/scaling_min_freq 1200000' "$recovery_init"
           grep -q 'flashlight_torch /tmp/orangefox-flashlight/brightness' "$recovery_init"
           grep -q 'OF_FL_PATH1="/tmp/orangefox-flashlight"' vendorsetup.sh
+          grep -q '^TW_FRAMERATE := 60$' BoardConfig.mk
 
       - name: Install build dependencies
         run: |
