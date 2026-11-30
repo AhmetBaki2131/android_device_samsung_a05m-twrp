@@ -70,7 +70,10 @@ endif
 BOARD_BOOTIMAGE_PARTITION_SIZE := 80740352
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
 
-# The matching modules are loaded once by init through modules.load.recovery.
+# Load the A05 input modules from the matching vendor module set.  Keep this
+# aligned with the official A05 TWRP tree; bundling modules from a different
+# custom kernel prevents recovery from reaching userspace.
+TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.ko nt36528_tp.ko omnivision_tcm_core_module.ko"
 
 # A05 TWRP specific
 TW_MTP_DEVICE := "Galaxy A05"

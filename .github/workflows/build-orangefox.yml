@@ -56,6 +56,12 @@ jobs:
           grep -q '^TW_EXCLUDE_PYTHON := true$' "$tree/BoardConfig.mk"
           grep -q '^TWRP_INCLUDE_LOGCAT :=$' "$tree/BoardConfig.mk"
           grep -q '^TARGET_USES_LOGD :=$' "$tree/BoardConfig.mk"
+          grep -q '^TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.ko nt36528_tp.ko omnivision_tcm_core_module.ko"$' "$tree/BoardConfig.mk"
+
+          echo '9356f58981870a5a234f22ddae890f7488aba46246e00270834fb50172812a6f  prebuilt/kernel' | \
+            (cd "$tree" && sha256sum --check --strict)
+          echo 'c84e2d253d69c44565b554b6d3131031b476228dca48f3360037e484b37ea4ce  prebuilt/dtb.img' | \
+            (cd "$tree" && sha256sum --check --strict)
 
           duplicates="$(awk '/^\// { count[$1]++ } END { for (path in count) if (count[path] > 1) print path }' "$flags")"
           if [ -n "$duplicates" ]; then
@@ -72,20 +78,10 @@ jobs:
           fi
 
           module_count="$(wc -l < "$modules/modules.load.recovery")"
-          if [ "$module_count" -gt 125 ]; then
-            echo "Recovery module set grew beyond the audited A05 closure: $module_count"
+          if [ "$module_count" -gt 220 ]; then
+            echo "Recovery module set grew beyond the official A05 set: $module_count"
             exit 1
           fi
-
-          for debug_module in aee_hangdet.ko clkdbg-mt6768.ko \
-            pinctrl-mtk-common-v2_debug.ko emi-dummy.ko iommu_test.ko \
-            aee_rs.ko dbg_error_flag.ko; do
-            if grep -qx "$debug_module" "$modules/modules.load" || \
-               grep -qx "$debug_module" "$modules/modules.load.recovery"; then
-              echo "Unneeded recovery debug module is still loaded: $debug_module"
-              exit 1
-            fi
-          done
 
           while IFS= read -r module; do
             test -f "$modules/$module" || {
@@ -95,9 +91,8 @@ jobs:
           done < "$modules/modules.load.recovery"
 
           for required_module in \
-            chipone-tddi.ko sec_cmd.ko \
             musb_hdrc.ko musb_main.ko extcon-mtk-usb.ko \
-            v4l2-flash-led-class.ko flashlight.ko flashlights-ocp8111.ko; do
+            mediatek-drm.ko panel-wt-n28-truly-nt36528-hdp-vdo.ko; do
             grep -qx "$required_module" "$modules/modules.load.recovery" || {
               echo "Critical recovery module is not loaded: $required_module"
               exit 1
@@ -209,7 +204,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
           cp -f "$GITHUB_WORKSPACE/orangefox-build.log" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
           cp -f "$GITHUB_WORKSPACE/device-tree/prebuilt/kernel" \
-            "$GITHUB_WORKSPACE/artifacts/kernel-a05m-6.6.162" 2>/dev/null || true
+            "$GITHUB_WORKSPACE/artifacts/kernel-a05m-recovery" 2>/dev/null || true
           find "$GITHUB_WORKSPACE/fox/out/target/product/a05m" -maxdepth 1 -type f \
             \( -name 'OrangeFox*.zip' -o -name 'OrangeFox*.img' -o -name 'recovery.img' \) \
             -exec cp -f {} "$GITHUB_WORKSPACE/artifacts/" \; 2>/dev/null || true
