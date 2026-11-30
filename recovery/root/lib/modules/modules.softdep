@@ -1,7 +1,7 @@
 # Soft dependencies extracted from modules themselves.
-softdep softdog pre: mtk_wdt
-softdep clkbuf pre: mt6685-core
-softdep clkbuf pre: mt6397
-softdep mtk_dvfsrc post: mtk-dvfsrc-regulator
-softdep mtk_dvfsrc post: mtk-dvfsrc-devfreq
-softdep mtk_dvfsrc post: mtk-emi
+softdep mtk_afe_external post: mediatek-drm
+softdep mtk_sec_heap pre: apusys
+softdep mt6768_dcm pre:mtk_dcm.ko
+softdep mali_kbase_mt6768_r49 pre: memory_group_manager
+softdep gz_tz_system pre: gz_virtio_mod.ko
+softdep gz_tz_system pre: gz_irq_mod.ko

@@ -56,11 +56,14 @@ jobs:
           grep -q '^TW_EXCLUDE_PYTHON := true$' "$tree/BoardConfig.mk"
           grep -q '^TWRP_INCLUDE_LOGCAT :=$' "$tree/BoardConfig.mk"
           grep -q '^TARGET_USES_LOGD :=$' "$tree/BoardConfig.mk"
-          grep -q '^TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.ko nt36528_tp.ko omnivision_tcm_core_module.ko"$' "$tree/BoardConfig.mk"
+          if grep -q '^TW_LOAD_VENDOR_MODULES' "$tree/BoardConfig.mk"; then
+            echo "Touch modules must only be loaded through modules.load.recovery"
+            exit 1
+          fi
 
-          echo '9356f58981870a5a234f22ddae890f7488aba46246e00270834fb50172812a6f  prebuilt/kernel' | \
+          echo '5e1124dfef0f3d99df3cc03e7293592bb06b894527be3560b6dd387a66deeed8  prebuilt/kernel' | \
             (cd "$tree" && sha256sum --check --strict)
-          echo 'c84e2d253d69c44565b554b6d3131031b476228dca48f3360037e484b37ea4ce  prebuilt/dtb.img' | \
+          echo '494a83c5524948becf9473e61cf9f8a9f1f2031a021f1380666cf446ee38395f6  prebuilt/dtb.img' | \
             (cd "$tree" && sha256sum --check --strict)
 
           duplicates="$(awk '/^\// { count[$1]++ } END { for (path in count) if (count[path] > 1) print path }' "$flags")"
@@ -91,8 +94,9 @@ jobs:
           done < "$modules/modules.load.recovery"
 
           for required_module in \
-            musb_hdrc.ko musb_main.ko extcon-mtk-usb.ko \
-            mediatek-drm.ko panel-wt-n28-truly-nt36528-hdp-vdo.ko; do
+            sec_cmd.ko chipone-tddi.ko focaltech_tp.ko gcore_tp.ko \
+            nt36528_tp.ko omnivision_tcm_core_module.ko flashlight.ko \
+            flashlights-ocp8111.ko; do
             grep -qx "$required_module" "$modules/modules.load.recovery" || {
               echo "Critical recovery module is not loaded: $required_module"
               exit 1
