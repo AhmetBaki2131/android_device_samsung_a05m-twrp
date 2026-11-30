@@ -45,9 +45,6 @@ export OF_QUICK_BACKUP_LIST="/boot;/recovery;/dtbo;/vbmeta;/vendor_boot;"
 export OF_FLASHLIGHT_ENABLE=1
 export OF_FL_PATH1="/tmp/orangefox-flashlight"
 
-# No device makefile currently appends Samsung's SEANDROIDENFORCE footer.
-export FOX_USE_SAMSUNG_SPECIAL=1
-
 export OF_USE_MAGISKBOOT=1
 export OF_USE_MAGISKBOOT_FOR_ALL_PATCHES=1
 export OF_FORCE_PREBUILT_KERNEL=1

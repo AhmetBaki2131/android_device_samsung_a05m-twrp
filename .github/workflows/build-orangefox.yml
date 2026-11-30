@@ -198,7 +198,10 @@ jobs:
             echo "Recovery image exceeds the physical partition: $image_size > 80740352"
             exit 1
           fi
-          test "$(tail -c 16 "$recovery_img")" = "SEANDROIDENFORCE"
+          if [ "$(tail -c 16 "$recovery_img")" = "SEANDROIDENFORCE" ]; then
+            echo "Recovery image has an extra Samsung footer outside the AVB image"
+            exit 1
+          fi
 
       - name: Collect build outputs
         if: always()

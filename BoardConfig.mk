@@ -68,10 +68,7 @@ endif
 
 # Partitions
 BOARD_BOOTIMAGE_PARTITION_SIZE := 80740352
-# OrangeFox appends Samsung's 16-byte SEANDROIDENFORCE footer after the
-# recovery payload. Reserve those bytes so the final image still fits the
-# physical 0x4d00000-byte recovery partition.
-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740336
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
 
 # The matching modules are loaded once by init through modules.load.recovery.
 
