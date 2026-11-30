@@ -66,7 +66,7 @@ jobs:
 
           echo '5e1124dfef0f3d99df3cc03e7293592bb06b894527be3560b6dd387a66deeed8  prebuilt/kernel' | \
             (cd "$tree" && sha256sum --check --strict)
-          echo '494a83c5524948becf9473e61cf9f8a9f1f2031a021f1380666cf446ee38395f6  prebuilt/dtb.img' | \
+          echo '494a83c5524948becf9473e61cf9f8a9f1f2031a021f1380666cf446ee38395f  prebuilt/dtb.img' | \
             (cd "$tree" && sha256sum --check --strict)
 
           duplicates="$(awk '/^\// { count[$1]++ } END { for (path in count) if (count[path] > 1) print path }' "$flags")"
