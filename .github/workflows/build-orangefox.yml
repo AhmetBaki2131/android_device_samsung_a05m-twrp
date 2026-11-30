@@ -191,6 +191,15 @@ jobs:
           lunch twrp_a05m-eng
           mka -j2 adbd recoveryimage 2>&1 | tee "$GITHUB_WORKSPACE/orangefox-build.log"
 
+          recovery_img="$GITHUB_WORKSPACE/fox/out/target/product/a05m/recovery.img"
+          test -s "$recovery_img"
+          image_size="$(stat -c %s "$recovery_img")"
+          if [ "$image_size" -gt 80740352 ]; then
+            echo "Recovery image exceeds the physical partition: $image_size > 80740352"
+            exit 1
+          fi
+          test "$(tail -c 16 "$recovery_img")" = "SEANDROIDENFORCE"
+
       - name: Collect build outputs
         if: always()
         run: |
