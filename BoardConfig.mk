@@ -20,6 +20,15 @@ DEVICE_PATH := device/samsung/a05m
 # Common
 include device/samsung/mt6768-common/BoardConfigCommon.mk
 
+# /data is intentionally unencrypted on this recovery target.  The common
+# tree assigns the crypto switches the literal value "false"; leaving the
+# variables defined can still activate #ifdef-based OrangeFox startup paths.
+# Undefine them completely so recovery mounts /data directly and never opens
+# the default-password decrypt page.
+TW_INCLUDE_CRYPTO :=
+TW_INCLUDE_CRYPTO_FBE :=
+TW_INCLUDE_FBE_METADATA_DECRYPT :=
+
 # Assert
 TARGET_OTA_ASSERT_DEVICE := a05m
 

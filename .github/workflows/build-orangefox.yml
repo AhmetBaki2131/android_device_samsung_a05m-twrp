@@ -56,6 +56,9 @@ jobs:
           grep -q '^TW_EXCLUDE_PYTHON := true$' "$tree/BoardConfig.mk"
           grep -q '^TWRP_INCLUDE_LOGCAT :=$' "$tree/BoardConfig.mk"
           grep -q '^TARGET_USES_LOGD :=$' "$tree/BoardConfig.mk"
+          grep -q '^TW_INCLUDE_CRYPTO :=$' "$tree/BoardConfig.mk"
+          grep -q '^TW_INCLUDE_CRYPTO_FBE :=$' "$tree/BoardConfig.mk"
+          grep -q '^TW_INCLUDE_FBE_METADATA_DECRYPT :=$' "$tree/BoardConfig.mk"
           if grep -q '^TW_LOAD_VENDOR_MODULES' "$tree/BoardConfig.mk"; then
             echo "Touch modules must only be loaded through modules.load.recovery"
             exit 1
