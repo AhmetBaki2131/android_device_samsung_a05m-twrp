@@ -3,7 +3,7 @@ name: Build OrangeFox for Galaxy A05
 on:
   workflow_dispatch:
   push:
-    branches: [orangefox-boot-diagnostics]
+    branches: [orangefox-dfe-neo-test]
 
 permissions:
   contents: read
@@ -120,6 +120,7 @@ jobs:
           git -C "$common" fetch --depth=1 origin 88bcd2e4249bac51a9c65118deaa57ef23736cc1
           git -C "$common" checkout --detach FETCH_HEAD
           test "$(git -C "$common" rev-parse HEAD)" = "88bcd2e4249bac51a9c65118deaa57ef23736cc1"
+          python3 "$GITHUB_WORKSPACE/device-tree/scripts/configure_dfe_recovery.py" "$common"
           cat "$GITHUB_WORKSPACE/device-tree/diagnostics/init.a05diag.rc" >> "$common/recovery/root/init.recovery.mt6768.rc"
           sh -n "$GITHUB_WORKSPACE/device-tree/recovery/root/system/bin/a05-boot-diag.sh"
 
@@ -146,6 +147,7 @@ jobs:
           set -e
           echo "envsetup completed with status $envsetup_status; validating with lunch"
           lunch twrp_a05m-eng
+          test "$(get_build_var TW_SKIP_ADDITIONAL_FSTAB)" = true
           mka -j2 adbd recoveryimage 2>&1 | tee "$GITHUB_WORKSPACE/orangefox-build.log"
 
           recovery_img="$GITHUB_WORKSPACE/fox/out/target/product/a05m/recovery.img"
@@ -173,7 +175,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: OrangeFox-a05m-12.1-${{ github.run_number }}
+          name: OrangeFox-a05m-DFE-Neo-test-${{ github.run_number }}
           path: artifacts/
           if-no-files-found: warn
           retention-days: 14

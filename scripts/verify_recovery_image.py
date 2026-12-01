@@ -61,7 +61,8 @@ def cpio_modules(data):
             return files
         if name.startswith("lib/modules/"):
             files[name.removeprefix("lib/modules/")] = data[start:end]
-        elif name in ("init.recovery.mt6768.rc", "system/bin/a05-boot-diag.sh"):
+        elif name in ("init.recovery.mt6768.rc", "system/bin/a05-boot-diag.sh",
+                      "system/etc/twrp.flags", "etc/twrp.flags"):
             files[name] = data[start:end]
     raise SystemExit("Recovery ramdisk has no cpio trailer")
 
@@ -132,6 +133,14 @@ def main():
             modules.get("init.recovery.mt6768.rc", b""),
             "diagnostic init hooks missing from ramdisk")
     print("PASS: recovery diagnostics present in ramdisk")
+    flags_files = [modules.get(name, b"") for name in ("system/etc/twrp.flags", "etc/twrp.flags")]
+    flags_lines = [line for data in flags_files for line in data.decode("utf-8", "replace").splitlines()
+                   if line.split()[:1] == ["/data"]]
+    require(flags_lines, "missing userdata entry in recovery twrp.flags")
+    require(all("length=-16384" in line and not re.search(
+                r"(?:fileencryption|forceencrypt|forcefdeorfbe|encryptable|metadata_encryption|keydirectory)=", line)
+                for line in flags_lines), "unexpected encryption hint or geometry in recovery twrp.flags")
+    print("PASS: recovery-only DFE Neo test fstab flags, original userdata geometry retained")
     staged = TREE / "recovery/root/lib/modules"
     expected = [p for p in staged.iterdir() if p.is_file()]
     for p in expected:
