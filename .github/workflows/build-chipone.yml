@@ -1,0 +1,70 @@
+name: Build and audit Chipone without sec_cmd
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [chipone-no-sec-cmd]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chipone-no-sec-cmd
+  cancel-in-progress: true
+
+jobs:
+  chipone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Check original recovery inputs
+        run: python3 scripts/verify_recovery_image.py --inputs
+      - name: Install module build dependencies
+        run: |
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends bc bison build-essential flex libssl-dev libelf-dev libncurses-dev dwarves python3-pyelftools curl xz-utils rsync
+      - name: Fetch pinned A05 6.6.50 source and exact Android compiler
+        run: |
+          set -euo pipefail
+          git init stock-src
+          git -C stock-src remote add origin https://github.com/Theman-Fromfar/a05m-kernel-6.6.git
+          git -C stock-src fetch --depth=1 origin 484470fc0088a2ea46282c0aafb428095c98a95a
+          git -C stock-src checkout --detach FETCH_HEAD
+          test "$(git -C stock-src rev-parse HEAD)" = 484470fc0088a2ea46282c0aafb428095c98a95a
+          mkdir -p clang
+          curl --fail --location --retry 3 'https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/42d100b025eb5f4a41781348016c148e9e912cf9/clang-r510928.tar.gz' -o clang.tar.gz
+          tar -xzf clang.tar.gz -C clang
+          rm clang.tar.gz
+          clang/bin/clang --version | tee compiler.txt
+          grep -F '11368308' compiler.txt
+          grep -F 'r510928' compiler.txt
+          echo "$GITHUB_WORKSPACE/clang/bin" >> "$GITHUB_PATH"
+      - name: Build only the recovery touch candidate
+        run: |
+          set -euo pipefail
+          bash scripts/build_chipone_no_sec_cmd.sh
+      - name: Upload candidate only after ABI checks succeed
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chipone-a05m-6.6.50-no-sec-cmd-test
+          path: |
+            chipone-output/chipone-tddi.ko
+            chipone-output/abi-report.txt
+            chipone-output/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chipone-build-logs
+          path: |
+            compiler.txt
+            chipone-build.log
+            chipone-output/abi-report.txt
+          if-no-files-found: warn
+          retention-days: 14
