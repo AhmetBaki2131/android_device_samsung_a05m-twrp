@@ -1,4 +1,4 @@
-name: Build OrangeFox for Galaxy A05
+name: Build OrangeFox DFE Neo test for Galaxy A05
 
 on:
   workflow_dispatch:
