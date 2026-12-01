@@ -1,0 +1,31 @@
+
+# A05 boot diagnostic markers (no mount or security policy changes).
+on early-init
+    write /dev/kmsg "A05DIAG: early-init"
+
+on init
+    write /dev/kmsg "A05DIAG: init"
+
+on fs
+    write /dev/kmsg "A05DIAG: fs"
+
+on post-fs
+    write /dev/kmsg "A05DIAG: post-fs"
+
+on boot
+    write /dev/kmsg "A05DIAG: boot"
+    start a05_boot_diag
+
+on property:vendor.all.modules.ready=1
+    write /dev/kmsg "A05DIAG: vendor modules ready"
+
+on property:init.svc.recovery=running
+    write /dev/kmsg "A05DIAG: recovery service running"
+    start a05_boot_diag
+
+service a05_boot_diag /system/bin/sh /system/bin/a05-boot-diag.sh
+    disabled
+    oneshot
+    user root
+    group root
+    seclabel u:r:recovery:s0

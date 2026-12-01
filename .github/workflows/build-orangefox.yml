@@ -118,6 +118,8 @@ jobs:
           git -C "$common" fetch --depth=1 origin 88bcd2e4249bac51a9c65118deaa57ef23736cc1
           git -C "$common" checkout --detach FETCH_HEAD
           test "$(git -C "$common" rev-parse HEAD)" = "88bcd2e4249bac51a9c65118deaa57ef23736cc1"
+          cat "$GITHUB_WORKSPACE/device-tree/diagnostics/init.a05diag.rc" >> "$common/recovery/root/init.recovery.mt6768.rc"
+          sh -n "$GITHUB_WORKSPACE/device-tree/recovery/root/system/bin/a05-boot-diag.sh"
 
       - name: Build recovery image
         id: build_recovery

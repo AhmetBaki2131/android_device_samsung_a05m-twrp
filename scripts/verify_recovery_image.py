@@ -61,6 +61,8 @@ def cpio_modules(data):
             return files
         if name.startswith("lib/modules/"):
             files[name.removeprefix("lib/modules/")] = data[start:end]
+        elif name in ("init.recovery.mt6768.rc", "system/bin/a05-boot-diag.sh"):
+            files[name] = data[start:end]
     raise SystemExit("Recovery ramdisk has no cpio trailer")
 
 def main():
@@ -123,6 +125,13 @@ def main():
     require(verified, "no recovery hash descriptor")
 
     modules = cpio_modules(gzip.decompress(img[rd_off:rd_off+rsize]))
+    require(modules.get("system/bin/a05-boot-diag.sh") ==
+            (TREE / "recovery/root/system/bin/a05-boot-diag.sh").read_bytes(),
+            "diagnostic script missing or changed in ramdisk")
+    require((TREE / "diagnostics/init.a05diag.rc").read_bytes() in
+            modules.get("init.recovery.mt6768.rc", b""),
+            "diagnostic init hooks missing from ramdisk")
+    print("PASS: recovery diagnostics present in ramdisk")
     staged = TREE / "recovery/root/lib/modules"
     expected = [p for p in staged.iterdir() if p.is_file()]
     for p in expected:
