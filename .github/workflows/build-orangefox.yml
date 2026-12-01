@@ -167,6 +167,30 @@ jobs:
             find "$GITHUB_WORKSPACE/fox/out/target/product/a05m" -maxdepth 1 -type f \
               \( -name 'OrangeFox*.zip' -o -name 'OrangeFox*.img' -o -name 'recovery.img' \) \
               -exec cp -f {} "$GITHUB_WORKSPACE/artifacts/" \;
+            # Odin AP package: only the validated recovery partition image.
+            (
+              set -euo pipefail
+              cd "$GITHUB_WORKSPACE/artifacts"
+              test -f recovery.img
+              tmp="$(mktemp -d)"
+              trap 'rm -rf "$tmp"' EXIT
+              tar --format=ustar -cf "$tmp/recovery.tar" recovery.img
+              test "$(tar -tf "$tmp/recovery.tar")" = recovery.img
+              tar -xOf "$tmp/recovery.tar" recovery.img | cmp - recovery.img
+              cp "$tmp/recovery.tar" "$tmp/recovery.tar.md5"
+              (cd "$tmp" && md5sum -t recovery.tar) >> "$tmp/recovery.tar.md5"
+              python3 - "$tmp/recovery.tar" "$tmp/recovery.tar.md5" <<'PY'
+          import hashlib
+          import sys
+          from pathlib import Path
+
+          tar = Path(sys.argv[1]).read_bytes()
+          odin = Path(sys.argv[2]).read_bytes()
+          assert odin == tar + (hashlib.md5(tar).hexdigest() + "  recovery.tar\n").encode()
+          print("PASS: Odin TAR payload and MD5 footer")
+          PY
+              mv "$tmp/recovery.tar.md5" recovery.tar.md5
+            )
           fi
           sha256sum "$GITHUB_WORKSPACE/artifacts/"* > "$GITHUB_WORKSPACE/artifacts/SHA256SUMS" 2>/dev/null || true
           df -h
