@@ -1,0 +1,5 @@
+PASS: no sec_cmd imports or dependency
+PASS: original recovery module_layout, ARM64 and vermagic features match
+PASS: 140 imports checked; 125 also observed in working recovery modules
+Static ABI verification only; the running recovery kernel must still accept
+the module and the actual ICNL9916C panel must be tested. No forced loading.

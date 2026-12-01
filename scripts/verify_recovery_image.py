@@ -141,7 +141,25 @@ def main():
                 r"(?:fileencryption|forceencrypt|forcefdeorfbe|encryptable|metadata_encryption|keydirectory)=", line)
                 for line in flags_lines), "unexpected encryption hint or geometry in recovery twrp.flags")
     print("PASS: recovery-only DFE Neo test fstab flags, original userdata geometry retained")
-    staged = TREE / "recovery/root/lib/modules"
+    original_modules = TREE / "recovery/root/lib/modules"
+    staged_tree = Path(sys.argv[2]) if len(sys.argv) > 2 else TREE
+    staged = staged_tree / "recovery/root/lib/modules"
+    if staged_tree != TREE:
+        from integrate_chipone import MODULE, SHA256, DEPS
+        for p in original_modules.glob("*.ko"):
+            require((staged / p.name).read_bytes() == p.read_bytes(),
+                    "original driver modified: " + p.name)
+        require(sha((staged / MODULE).read_bytes()) == SHA256,
+                "Chipone candidate does not match the ABI-verified build")
+        require(len(list(staged.glob("*.ko"))) == 195, "unexpected staged module count")
+        require("sec_cmd.ko" not in modules, "unwanted sec_cmd module")
+        for name in ("modules.load", "modules.load.recovery"):
+            entries = (staged / name).read_text().splitlines()
+            require(entries[-1] == MODULE and all(d in entries for d in DEPS),
+                    "Chipone load order or dependencies missing: " + name)
+        require(len([k for k in modules if k.endswith(".ko")]) == 195,
+                "unexpected embedded module count")
+        print("PASS: all 194 original drivers retained; exact verified Chipone driver staged")
     expected = [p for p in staged.iterdir() if p.is_file()]
     for p in expected:
         require(modules.get(p.name) == p.read_bytes(), "ramdisk module/metadata mismatch: " + p.name)

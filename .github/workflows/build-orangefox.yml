@@ -1,4 +1,4 @@
-name: Build OrangeFox DFE Neo test for Galaxy A05
+name: Build OrangeFox DFE Neo and Chipone test for Galaxy A05
 
 on:
   workflow_dispatch:
@@ -14,8 +14,6 @@ concurrency:
 
 jobs:
   build:
-    # Paused at owner request until the sec_cmd-free touch candidate is verified.
-    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
 
@@ -59,7 +57,7 @@ jobs:
             lib32readline-dev lib32z1-dev libelf-dev liblz4-tool libncurses6
             libncurses-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils
             lzop openjdk-11-jdk pngcrush repo rsync schedtool squashfs-tools
-            xsltproc zip zlib1g-dev
+            xsltproc xz-utils zip zlib1g-dev
           )
           apt_opts=(
             -o "Dir::Etc::sourcelist=/dev/null"
@@ -100,6 +98,20 @@ jobs:
             exit 1
           fi
 
+      - name: Verify pinned Chipone module
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/device-tree/prebuilt/touch"
+          echo "8803d65939bf6d4716be9299d309442909b80dcd064b78cb780461633b28f385  chipone-tddi.ko.xz" | sha256sum -c -
+          mkdir "$GITHUB_WORKSPACE/chipone-artifact"
+          xz -dc chipone-tddi.ko.xz > "$GITHUB_WORKSPACE/chipone-artifact/chipone-tddi.ko"
+          cp abi-report.txt "$GITHUB_WORKSPACE/chipone-artifact/"
+          cd "$GITHUB_WORKSPACE/chipone-artifact"
+          echo "31079ce74b618331dac9a3a03e41fd694e297cc3631640e738226260e34c4db2  chipone-tddi.ko" | sha256sum -c -
+          echo "d370b07aa46a736da7211de41b456b59938a7e6a12c6282a97dd90e8e2285a3c  abi-report.txt" | sha256sum -c -
+          cat abi-report.txt
+
       - name: Sync OrangeFox sources
         env:
           FOX_BRANCH: "12.1"
@@ -116,6 +128,9 @@ jobs:
           rsync -a --delete --exclude=.git \
             "$GITHUB_WORKSPACE/device-tree/" \
             "$GITHUB_WORKSPACE/fox/device/samsung/a05m/"
+          python3 "$GITHUB_WORKSPACE/device-tree/scripts/integrate_chipone.py" \
+            "$GITHUB_WORKSPACE/fox/device/samsung/a05m" \
+            "$GITHUB_WORKSPACE/chipone-artifact/chipone-tddi.ko" | tee "$GITHUB_WORKSPACE/chipone-integration.txt"
           common="$GITHUB_WORKSPACE/fox/device/samsung/mt6768-common"
           git init "$common"
           git -C "$common" remote add origin https://github.com/samsung-a05m/android_recovery_samsung_mt6768-common.git
@@ -150,11 +165,12 @@ jobs:
           echo "envsetup completed with status $envsetup_status; validating with lunch"
           lunch twrp_a05m-eng
           test "$(get_build_var TW_SKIP_ADDITIONAL_FSTAB)" = true
+          test -z "$(get_build_var TW_LOAD_VENDOR_MODULES)"
           mka -j2 adbd recoveryimage 2>&1 | tee "$GITHUB_WORKSPACE/orangefox-build.log"
 
           recovery_img="$GITHUB_WORKSPACE/fox/out/target/product/a05m/recovery.img"
-          python3 "$GITHUB_WORKSPACE/fox/device/samsung/a05m/scripts/verify_recovery_image.py" \
-            "$recovery_img" | tee "$GITHUB_WORKSPACE/recovery-validation.txt"
+          python3 "$GITHUB_WORKSPACE/device-tree/scripts/verify_recovery_image.py" \
+            "$recovery_img" "$GITHUB_WORKSPACE/fox/device/samsung/a05m" | tee "$GITHUB_WORKSPACE/recovery-validation.txt"
 
       - name: Collect build outputs
         if: always()
@@ -164,6 +180,8 @@ jobs:
           cp -f "$GITHUB_WORKSPACE/device-tree/prebuilt/kernel" \
             "$GITHUB_WORKSPACE/artifacts/kernel-a05m-recovery" 2>/dev/null || true
           cp -f "$GITHUB_WORKSPACE/recovery-validation.txt" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
+          cp -f "$GITHUB_WORKSPACE/chipone-integration.txt" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
+          cp -f "$GITHUB_WORKSPACE/chipone-artifact/abi-report.txt" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
           # Never publish a recovery image whose size, header, AVB or module checks failed.
           if [ "${{ steps.build_recovery.outcome }}" = success ]; then
             find "$GITHUB_WORKSPACE/fox/out/target/product/a05m" -maxdepth 1 -type f \
@@ -179,7 +197,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: OrangeFox-a05m-DFE-Neo-test-${{ github.run_number }}
+          name: OrangeFox-a05m-DFE-Chipone-Odin-${{ github.run_number }}
           path: artifacts/
           if-no-files-found: warn
           retention-days: 14
