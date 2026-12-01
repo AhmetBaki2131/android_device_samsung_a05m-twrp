@@ -50,8 +50,16 @@ s, n = re.subn(r"(?m)^#define SEC_TSP_FACTORY_TEST[ \t]*$", "/* SEC_TSP_FACTORY_
 assert n == 1, "unexpected Chipone source layout"
 p.write_text(s)
 PY
+# Samsung's Makefile.autofdo resolves the profile relative to ROOT_DIR.
+# Keep the original profile and config instead of disabling AutoFDO.
+export ROOT_DIR="$root/stock-src/kernel"
+if grep -qx 'CONFIG_AUTOFDO_CLANG=y' "$out/.config"; then
+    test -s "$ROOT_DIR/kernel_device_modules-6.6/profile/kernel.afdo"
+    test "$(git hash-object "$ROOT_DIR/kernel_device_modules-6.6/profile/kernel.afdo")" = 5f28896f368df64739ff74d3aa4e4abd898c11d3
+fi
 flags=(
   -C "$kernel" O="$out" ARCH=arm64 LLVM=1 LLVM_IAS=1
+  "ROOT_DIR=$ROOT_DIR"
   "KCONFIG_EXT_PREFIX=$vendor/"
   "DEVICE_MODULES_REL_DIR=../kernel/kernel_device_modules-6.6"
   "DEVCIE_MODULES_INCLUDE=-I$vendor/include -I$vendor/include/uapi"
