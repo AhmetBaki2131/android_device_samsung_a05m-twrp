@@ -82,6 +82,13 @@ grep -qx 'CONFIG_MODVERSIONS=y' "$out/.config"
 grep -qx 'CONFIG_TOUCHSCREEN_ICNL9916C=m' "$out/.config"
 test "$(make -s "${flags[@]}" kernelversion)" = 6.6.50
 # A real kernel build is needed to obtain compiler-generated symbol CRCs.
+# The vmlinux target alone does not generate scripts/module.lds, which
+# scripts/Makefile.modfinal requires for every external module.
+make -j"$(nproc)" "${flags[@]}" modules_prepare
+test -s "$out/scripts/module.lds"
+test -s "$out/include/generated/autoconf.h"
+test -s "$out/include/config/auto.conf"
+echo "PASS: external module linker script and generated headers prepared"
 make -j"$(nproc)" "${flags[@]}" vmlinux
 if [ ! -s "$out/Module.symvers" ]; then
     test -s "$out/vmlinux.symvers"
@@ -96,6 +103,8 @@ make -j"$(nproc)" "${flags[@]}" M="$driver" \
     "KCFLAGS=-I$vendor/include -I$vendor/include/uapi -I$vendor/drivers/gpu/drm/mediatek" \
     "KBUILD_EXTRA_SYMBOLS=$out/recovery-dependencies.symvers" modules
 test -s "$driver/chipone-tddi.ko"
+test -s "$driver/chipone-tddi.mod.c"
+echo "PASS: Chipone final module link"
 # The stock 6.6.50 module gives an additional reference for the normal touch imports.
 curl --fail --location --retry 3 \
     'https://raw.githubusercontent.com/samsung-a05m/android_device_samsung_a05m-kernel/745f8cbf57db2dd1cb2c9c2e38bdfebfd9a22649/vendor_dlkm/chipone-tddi.ko' \
