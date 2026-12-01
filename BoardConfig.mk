@@ -20,15 +20,6 @@ DEVICE_PATH := device/samsung/a05m
 # Common
 include device/samsung/mt6768-common/BoardConfigCommon.mk
 
-# /data is intentionally unencrypted on this recovery target.  The common
-# tree assigns the crypto switches the literal value "false"; leaving the
-# variables defined can still activate #ifdef-based OrangeFox startup paths.
-# Undefine them completely so recovery mounts /data directly and never opens
-# the default-password decrypt page.
-TW_INCLUDE_CRYPTO :=
-TW_INCLUDE_CRYPTO_FBE :=
-TW_INCLUDE_FBE_METADATA_DECRYPT :=
-
 # Assert
 TARGET_OTA_ASSERT_DEVICE := a05m
 
@@ -37,18 +28,8 @@ TARGET_BOOTLOADER_BOARD_NAME := a05m
 
 # Display
 TARGET_SCREEN_DENSITY := 300
-TARGET_SCREEN_WIDTH := 720
-TARGET_SCREEN_HEIGHT := 1600
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
-TW_FRAMERATE := 60
-# OrangeFox renders through minuitwrp/pixelflinger and presents with DRM on
-# this device; declaring Vulkan does not accelerate the GUI and only pulls in
-# graphics components that recovery never uses.
-TARGET_USES_VULKAN :=
-# Avoid a panel blank/unblank cycle while OrangeFox is still switching GUI
-# packages. The A05 panel is already initialized by the recovery kernel.
-TW_SCREEN_BLANK_ON_BOOT := false
-TW_NO_SCREEN_BLANK := true
+TARGET_USES_VULKAN := true
 
 # Kernel
 BOARD_BOOTIMG_HEADER_VERSION := 2
@@ -79,28 +60,15 @@ endif
 BOARD_BOOTIMAGE_PARTITION_SIZE := 80740352
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
 
-# The self-contained matching Linux 6.6.x kernel/module bundle is loaded once
-# through modules.load.recovery, independently of the installed ROM kernel.
-# Do not also list input modules here: that would load touch drivers twice.
+# GKIs hack
+TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.ko nt36528_tp.ko omnivision_tcm_core_module.ko"
 
-# A05 TWRP specific
+# A05 TWRP spesific
 TW_MTP_DEVICE := "Galaxy A05"
-TW_Y_OFFSET := 0
-TW_H_OFFSET := 0
+TW_FRAMERATE := 60
+TW_Y_OFFSET := 50
+TW_H_OFFSET := -50
 TW_MAX_BRIGHTNESS := 255
-TW_INCLUDE_FB2PNG := true
-# Keep logcat available for hardware bring-up, but avoid recording every input
-# event in normal recovery use. Event logging adds unnecessary work on the A05
-# and was only useful while initially identifying the touch device.
-TWRP_EVENT_LOGGING := false
-
-# Trim non-resident debugging/scripting features inherited from mt6768-common.
-# Native recovery.log remains available, while Python and Android logd are not
-# needed for flashing, backup, MTP, OTG, fastbootd or Samsung download mode.
-TW_INCLUDE_PYTHON :=
-TW_EXCLUDE_PYTHON := true
-TWRP_INCLUDE_LOGCAT :=
-TARGET_USES_LOGD :=
 
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop

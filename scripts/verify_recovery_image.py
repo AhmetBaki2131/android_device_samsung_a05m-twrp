@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate an A05 recovery image before making it downloadable."""
 import gzip
+import re
 import hashlib
 import json
 import struct
@@ -10,7 +11,7 @@ from pathlib import Path
 
 TREE = Path(__file__).resolve().parents[1]
 PARTITION = 80740352
-CFG = json.loads((TREE / "prebuilt/recovery-early/bundle.json").read_text())
+CFG = json.loads((TREE / "scripts/upstream-inputs.json").read_text())
 
 def require(ok, message):
     if not ok:
@@ -18,6 +19,30 @@ def require(ok, message):
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+def validate_inputs():
+    for path, expected in CFG["files"].items():
+        data = (TREE / path).read_bytes()
+        actual = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+        require(actual == expected, "upstream boot input changed: " + path)
+    moddir = TREE / "recovery/root/lib/modules"
+    modules = set(moddir.glob("*.ko"))
+    require(len(modules) == 194, "expected 194 original modules")
+    load = (moddir / "modules.load.recovery").read_text().splitlines()
+    require(all((moddir / name).is_file() for name in load if name.strip()),
+            "missing original load entry")
+    kernel = (TREE / "prebuilt/kernel").read_bytes()
+    match = re.search(rb"Linux version (6\.6\.\d+[^\x00\s]*) ", gzip.decompress(kernel))
+    require(match is not None, "kernel release is not 6.6.x")
+    release = match.group(1)
+    for path in modules:
+        data = path.read_bytes()
+        require(b"vermagic=" + release + b" " in data or
+                b"vermagic=" + release + b"\0" in data,
+                "module ABI mismatch: " + path.name)
+    print(f"PASS: original recovery inputs, {release.decode()}, {len(modules)} modules")
+    print(f"Kernel SHA256: {sha(kernel)}")
+    print(f"DTB SHA256: {sha((TREE / 'prebuilt/dtb.img').read_bytes())}")
 
 def cpio_modules(data):
     files = {}
@@ -39,6 +64,9 @@ def cpio_modules(data):
     raise SystemExit("Recovery ramdisk has no cpio trailer")
 
 def main():
+    validate_inputs()
+    if sys.argv[1] == "--inputs":
+        return
     image = Path(sys.argv[1])
     img = image.read_bytes()
     require(len(img) <= PARTITION, f"image is {len(img)} bytes, physical partition is {PARTITION}")
@@ -55,8 +83,8 @@ def main():
     dtb_off = expected_dtbo_off + align(dtbo_len)
     require(ksize and rsize and dtb_len and dtb_off + dtb_len <= len(img),
             "kernel, ramdisk or DTB is truncated")
-    require(sha(img[page:page+ksize]) == CFG["kernel_sha256"], "embedded kernel is not the staged kernel")
-    require(sha(img[dtb_off:dtb_off+dtb_len]) == CFG["dtb_sha256"], "embedded DTB is not the staged DTB")
+    require(sha(img[page:page+ksize]) == sha((TREE / "prebuilt/kernel").read_bytes()), "embedded kernel is not the staged kernel")
+    require(sha(img[dtb_off:dtb_off+dtb_len]) == sha((TREE / "prebuilt/dtb.img").read_bytes()), "embedded DTB is not the staged DTB")
     require(img[dtbo_off:dtbo_off+dtbo_len] == (TREE / "prebuilt/dtbo.img").read_bytes(),
             "embedded recovery DTBO differs from device tree")
 

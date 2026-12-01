@@ -1,8 +1,0 @@
-# Generated locally by scripts/prepare_recovery_inputs.py.
-prebuilt/kernel
-recovery/root/lib/modules/*.ko
-recovery/root/lib/modules/modules.dep
-recovery/root/lib/modules/modules.alias
-recovery/root/lib/modules/modules.softdep
-recovery/root/lib/modules/modules.load
-recovery/root/lib/modules/modules.load.recovery

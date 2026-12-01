@@ -1,40 +1,11 @@
-# OrangeFox device tree for Samsung Galaxy A05
+# Galaxy A05 OrangeFox boot baseline (diagnostic)
 
-Local OrangeFox adaptation of the Galaxy A05 (`a05m`) TWRP device tree. It
-targets the dedicated recovery partition and uses the prebuilt kernel, DTB and
-DTBO already supplied by the original project.
+This branch restores the original upstream A05 recovery kernel, DTB, DTBO,
+194 modules, firmware and device configuration from
+`samsung-a05m/android_device_samsung_a05m-twrp@20132c1399d8b00204e65fc7b1fd825000c523d7`.
+The shared device tree is pinned to `88bcd2e4249bac51a9c65118deaa57ef23736cc1`.
+Only OrangeFox build-specific settings and the existing CI download fallback
+are added. This is a separate test branch; the previous OrangeFox branch is unchanged.
 
-## Source layout
-
-- Device tree: `device/samsung/a05m`
-- Common recovery tree: `device/samsung/mt6768-common`
-- Recommended OrangeFox manifest: `fox_12.1`
-- Build target: `recoveryimage`
-
-## Build
-
-```bash
-export ALLOW_MISSING_DEPENDENCIES=true
-export FOX_BUILD_DEVICE=a05m
-export LC_ALL=C
-
-source build/envsetup.sh
-source device/samsung/a05m/vendorsetup.sh
-lunch twrp_a05m-eng
-mka adbd recoveryimage
-```
-
-The expected image is under `out/target/product/a05m/`.
-
-## Current limitations
-
-- `/data` decryption is not enabled in the inherited common tree. Encrypted
-  userdata requires matching Samsung/MediaTek FBE support; unencrypted
-  userdata remains mountable without advertising unsupported crypto flags.
-- Flashing, backup/restore, MTP, external SD/OTG, fastbootd, touch, brightness
-  and vibration must be tested on a real SM-A055F/SM-A055M before release.
-- The recovery kernel, DTB and module set come from the tested
-  `YAAP-a05m-6.6.162-SukiSU-Nova-TWRP` package. Recovery uses the package's
-  dependency-complete module list, including the active Chipone touch and
-  flashlight chains.
-- This configuration is intentionally marked `Unofficial`.
+The embedded recovery kernel does not depend on the installed ROM's 6.6.x
+patch level. Static validation is not proof of a successful hardware boot.

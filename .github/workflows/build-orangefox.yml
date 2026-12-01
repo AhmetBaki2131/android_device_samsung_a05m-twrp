@@ -34,106 +34,9 @@ jobs:
           path: device-tree
           fetch-depth: 1
 
-      - name: Validate A05 device tree
+      - name: Validate original A05 recovery boot inputs
         shell: bash
-        run: |
-          set -euo pipefail
-          tree="$GITHUB_WORKSPACE/device-tree"
-          flags="$tree/recovery/root/system/etc/twrp.flags"
-          modules="$tree/recovery/root/lib/modules"
-          recovery_init="$tree/recovery/root/init.recovery.mt6768.rc"
-
-          python3 "$tree/scripts/prepare_recovery_inputs.py"
-
-          test -s "$tree/prebuilt/kernel"
-          test -s "$tree/prebuilt/dtb.img"
-          test -s "$flags"
-          test -s "$modules/modules.load.recovery"
-          test -s "$recovery_init"
-
-          grep -q '^export OF_SCREEN_H=2400$' "$tree/vendorsetup.sh"
-          grep -q '^export OF_DISABLE_MIUI_SPECIFIC_FEATURES=1$' "$tree/vendorsetup.sh"
-          grep -q '^TWRP_EVENT_LOGGING := false$' "$tree/BoardConfig.mk"
-          grep -q '^TARGET_USES_VULKAN :=$' "$tree/BoardConfig.mk"
-          grep -q '^TW_EXCLUDE_PYTHON := true$' "$tree/BoardConfig.mk"
-          grep -q '^TWRP_INCLUDE_LOGCAT :=$' "$tree/BoardConfig.mk"
-          grep -q '^TARGET_USES_LOGD :=$' "$tree/BoardConfig.mk"
-          grep -q '^TW_INCLUDE_CRYPTO :=$' "$tree/BoardConfig.mk"
-          grep -q '^TW_INCLUDE_CRYPTO_FBE :=$' "$tree/BoardConfig.mk"
-          grep -q '^TW_INCLUDE_FBE_METADATA_DECRYPT :=$' "$tree/BoardConfig.mk"
-          if grep -q '^TW_LOAD_VENDOR_MODULES' "$tree/BoardConfig.mk"; then
-            echo "Touch modules must only be loaded through modules.load.recovery"
-            exit 1
-          fi
-
-          duplicates="$(awk '/^\// { count[$1]++ } END { for (path in count) if (count[path] > 1) print path }' "$flags")"
-          if [ -n "$duplicates" ]; then
-            echo "Duplicate recovery mount points:"
-            echo "$duplicates"
-            exit 1
-          fi
-
-          duplicate_modules="$(sort "$modules/modules.load.recovery" | uniq -d)"
-          if [ -n "$duplicate_modules" ]; then
-            echo "Duplicate entries in modules.load.recovery:"
-            echo "$duplicate_modules"
-            exit 1
-          fi
-
-          module_count="$(wc -l < "$modules/modules.load.recovery")"
-          if [ "$module_count" -gt 220 ]; then
-            echo "Recovery module set grew beyond the official A05 set: $module_count"
-            exit 1
-          fi
-
-          while IFS= read -r module; do
-            test -f "$modules/$module" || {
-              echo "Missing recovery module: $module"
-              exit 1
-            }
-          done < "$modules/modules.load.recovery"
-
-          for required_module in \
-            mtk-mmc-mod.ko pinctrl-mt6768.ko clk-mt6768.ko \
-            mediatek-drm.ko musb_hdrc.ko panel-wt-n28-truly-nt36528-hdp-vdo.ko \
-            sec_cmd.ko chipone-tddi.ko focaltech_tp.ko gcore_tp.ko \
-            nt36528_tp.ko omnivision_tcm_core_module.ko flashlight.ko \
-            flashlights-ocp8111.ko; do
-            grep -qx "$required_module" "$modules/modules.load.recovery" || {
-              echo "Critical recovery module is not loaded: $required_module"
-              exit 1
-            }
-          done
-
-          while IFS= read -r dependency; do
-            test -f "$modules/$dependency" || {
-              echo "Missing module dependency: $dependency"
-              exit 1
-            }
-          done < <(awk -F: '{ print $1; print $2 }' "$modules/modules.dep" | \
-            tr ' ' '\n' | sed -n 's#^.*/##p' | sort -u)
-
-          grep -q '^/persist[[:space:]]\+ext4[[:space:]]\+/dev/block/by-name/persist' "$flags"
-          grep -q '^/protect2[[:space:]]\+emmc[[:space:]]\+/dev/block/by-name/protect2' "$flags"
-          if grep -q 'fileencryption=' "$flags"; then
-            echo "twrp.flags advertises FBE while the common tree disables crypto"
-            exit 1
-          fi
-
-          if grep -q 'cmode 2' "$recovery_init"; then
-            echo "Recovery init forces the MUSB controller out of OTG host mode"
-            exit 1
-          fi
-
-          grep -q '^on property:sys.usb.state=none$' "$recovery_init"
-          grep -q '^on property:init.svc.adbd=running$' "$recovery_init"
-          grep -q 'setprop sys.usb.ffs.ready 1' "$recovery_init"
-          grep -q '^on property:vendor.all.modules.ready=1$' "$recovery_init"
-          grep -q 'policy0/scaling_min_freq 900000' "$recovery_init"
-          grep -q 'policy6/scaling_min_freq 1200000' "$recovery_init"
-          grep -q 'flashlight_torch /tmp/orangefox-flashlight/brightness' "$recovery_init"
-          grep -q 'OF_FL_PATH1="/tmp/orangefox-flashlight"' "$tree/vendorsetup.sh"
-          grep -q '^TW_FRAMERATE := 60$' "$tree/BoardConfig.mk"
+        run: python3 "$GITHUB_WORKSPACE/device-tree/scripts/verify_recovery_image.py" --inputs
 
       - name: Install build dependencies
         shell: bash
@@ -209,9 +112,12 @@ jobs:
           rsync -a --delete --exclude=.git \
             "$GITHUB_WORKSPACE/device-tree/" \
             "$GITHUB_WORKSPACE/fox/device/samsung/a05m/"
-          git clone --depth=1 \
-            https://github.com/samsung-a05m/android_recovery_samsung_mt6768-common.git \
-            "$GITHUB_WORKSPACE/fox/device/samsung/mt6768-common"
+          common="$GITHUB_WORKSPACE/fox/device/samsung/mt6768-common"
+          git init "$common"
+          git -C "$common" remote add origin https://github.com/samsung-a05m/android_recovery_samsung_mt6768-common.git
+          git -C "$common" fetch --depth=1 origin 88bcd2e4249bac51a9c65118deaa57ef23736cc1
+          git -C "$common" checkout --detach FETCH_HEAD
+          test "$(git -C "$common" rev-parse HEAD)" = "88bcd2e4249bac51a9c65118deaa57ef23736cc1"
 
       - name: Build recovery image
         id: build_recovery
