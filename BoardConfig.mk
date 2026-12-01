@@ -79,9 +79,9 @@ endif
 BOARD_BOOTIMAGE_PARTITION_SIZE := 80740352
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
 
-# The matching 6.6.163 vendor stack is loaded once through
-# modules.load.recovery. Do not also list input modules here: doing both makes
-# recovery attempt to insert the touch stack twice.
+# The self-contained matching Linux 6.6.x kernel/module bundle is loaded once
+# through modules.load.recovery, independently of the installed ROM kernel.
+# Do not also list input modules here: that would load touch drivers twice.
 
 # A05 TWRP specific
 TW_MTP_DEVICE := "Galaxy A05"

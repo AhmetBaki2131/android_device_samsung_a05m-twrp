@@ -6,6 +6,13 @@ COMMON_PATH="device/samsung/mt6768-common"
 
 echo "Configuring OrangeFox for Samsung Galaxy A05 (a05m)"
 
+# Prepare the recovery-only kernel and matching modules before Android make
+# evaluates PRODUCT_COPY_FILES. This also supports standalone local builds.
+if ! python3 "$DEVICE_PATH/scripts/prepare_recovery_inputs.py"; then
+    echo "Failed to prepare the self-contained A05 recovery bundle" >&2
+    return 1 2>/dev/null || exit 1
+fi
+
 if [ ! -d "$COMMON_PATH" ]; then
     git clone https://github.com/samsung-a05m/android_recovery_samsung_mt6768-common.git "$COMMON_PATH"
 fi

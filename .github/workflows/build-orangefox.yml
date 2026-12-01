@@ -43,6 +43,8 @@ jobs:
           modules="$tree/recovery/root/lib/modules"
           recovery_init="$tree/recovery/root/init.recovery.mt6768.rc"
 
+          python3 "$tree/scripts/prepare_recovery_inputs.py"
+
           test -s "$tree/prebuilt/kernel"
           test -s "$tree/prebuilt/dtb.img"
           test -s "$flags"
@@ -63,11 +65,6 @@ jobs:
             echo "Touch modules must only be loaded through modules.load.recovery"
             exit 1
           fi
-
-          echo '5e1124dfef0f3d99df3cc03e7293592bb06b894527be3560b6dd387a66deeed8  prebuilt/kernel' | \
-            (cd "$tree" && sha256sum --check --strict)
-          echo '494a83c5524948becf9473e61cf9f8a9f1f2031a021f1380666cf446ee38395f  prebuilt/dtb.img' | \
-            (cd "$tree" && sha256sum --check --strict)
 
           duplicates="$(awk '/^\// { count[$1]++ } END { for (path in count) if (count[path] > 1) print path }' "$flags")"
           if [ -n "$duplicates" ]; then
@@ -97,6 +94,8 @@ jobs:
           done < "$modules/modules.load.recovery"
 
           for required_module in \
+            mtk-mmc-mod.ko pinctrl-mt6768.ko clk-mt6768.ko \
+            mediatek-drm.ko musb_hdrc.ko panel-wt-n28-truly-nt36528-hdp-vdo.ko \
             sec_cmd.ko chipone-tddi.ko focaltech_tp.ko gcore_tp.ko \
             nt36528_tp.ko omnivision_tcm_core_module.ko flashlight.ko \
             flashlights-ocp8111.ko; do
@@ -170,6 +169,7 @@ jobs:
             "$GITHUB_WORKSPACE/fox/device/samsung/mt6768-common"
 
       - name: Build recovery image
+        id: build_recovery
         working-directory: fox
         shell: bash
         run: |
@@ -194,16 +194,8 @@ jobs:
           mka -j2 adbd recoveryimage 2>&1 | tee "$GITHUB_WORKSPACE/orangefox-build.log"
 
           recovery_img="$GITHUB_WORKSPACE/fox/out/target/product/a05m/recovery.img"
-          test -s "$recovery_img"
-          image_size="$(stat -c %s "$recovery_img")"
-          if [ "$image_size" -gt 80740352 ]; then
-            echo "Recovery image exceeds the physical partition: $image_size > 80740352"
-            exit 1
-          fi
-          if [ "$(tail -c 16 "$recovery_img")" = "SEANDROIDENFORCE" ]; then
-            echo "Recovery image has an extra Samsung footer outside the AVB image"
-            exit 1
-          fi
+          python3 "$GITHUB_WORKSPACE/fox/device/samsung/a05m/scripts/verify_recovery_image.py" \
+            "$recovery_img" | tee "$GITHUB_WORKSPACE/recovery-validation.txt"
 
       - name: Collect build outputs
         if: always()
@@ -212,9 +204,13 @@ jobs:
           cp -f "$GITHUB_WORKSPACE/orangefox-build.log" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
           cp -f "$GITHUB_WORKSPACE/device-tree/prebuilt/kernel" \
             "$GITHUB_WORKSPACE/artifacts/kernel-a05m-recovery" 2>/dev/null || true
-          find "$GITHUB_WORKSPACE/fox/out/target/product/a05m" -maxdepth 1 -type f \
-            \( -name 'OrangeFox*.zip' -o -name 'OrangeFox*.img' -o -name 'recovery.img' \) \
-            -exec cp -f {} "$GITHUB_WORKSPACE/artifacts/" \; 2>/dev/null || true
+          cp -f "$GITHUB_WORKSPACE/recovery-validation.txt" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
+          # Never publish a recovery image whose size, header, AVB or module checks failed.
+          if [ "${{ steps.build_recovery.outcome }}" = success ]; then
+            find "$GITHUB_WORKSPACE/fox/out/target/product/a05m" -maxdepth 1 -type f \
+              \( -name 'OrangeFox*.zip' -o -name 'OrangeFox*.img' -o -name 'recovery.img' \) \
+              -exec cp -f {} "$GITHUB_WORKSPACE/artifacts/" \;
+          fi
           sha256sum "$GITHUB_WORKSPACE/artifacts/"* > "$GITHUB_WORKSPACE/artifacts/SHA256SUMS" 2>/dev/null || true
           df -h
 

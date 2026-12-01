@@ -1,0 +1,34 @@
+{
+  "kernel_parts": ["kernel.part00", "kernel.part01"],
+  "kernel_sha256": "29a869f9dd28d35902d18eed1bfefac8fbdac09e662d575baadc86dc14a96444",
+  "dtb_sha256": "494a83c5524948becf9473e61cf9f8a9f1f2031a021f1380666cf446ee38395f",
+  "early_archive_sha256": "88fac1d4f3266d6b0830ddc6aa3d8e7aa19f59aaca5c6e8aadacd27dc0162cc3",
+  "early_count": 194,
+  "extra_modules": [
+    "sec_cmd.ko",
+    "chipone-tddi.ko",
+    "focaltech_tp.ko",
+    "gcore_tp.ko",
+    "nt36528_tp.ko",
+    "omnivision_tcm_core_module.ko",
+    "flashlight.ko",
+    "mtk-pwm.ko",
+    "flashlights-ocp8111.ko"
+  ],
+  "required_modules": [
+    "mtk-mmc-mod.ko",
+    "pinctrl-mt6768.ko",
+    "clk-mt6768.ko",
+    "mediatek-drm.ko",
+    "musb_hdrc.ko",
+    "panel-wt-n28-truly-nt36528-hdp-vdo.ko",
+    "sec_cmd.ko",
+    "chipone-tddi.ko",
+    "focaltech_tp.ko",
+    "gcore_tp.ko",
+    "nt36528_tp.ko",
+    "omnivision_tcm_core_module.ko",
+    "flashlight.ko",
+    "flashlights-ocp8111.ko"
+  ]
+}
