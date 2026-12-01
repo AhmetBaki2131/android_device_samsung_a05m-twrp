@@ -2,6 +2,8 @@ name: Build OrangeFox for Galaxy A05
 
 on:
   workflow_dispatch:
+  push:
+    branches: [orangefox-boot-diagnostics]
 
 permissions:
   contents: read
