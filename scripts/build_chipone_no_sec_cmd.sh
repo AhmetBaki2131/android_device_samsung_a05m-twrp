@@ -57,14 +57,27 @@ if grep -qx 'CONFIG_AUTOFDO_CLANG=y' "$out/.config"; then
     test -s "$ROOT_DIR/kernel_device_modules-6.6/profile/kernel.afdo"
     test "$(git hash-object "$ROOT_DIR/kernel_device_modules-6.6/profile/kernel.afdo")" = 5f28896f368df64739ff74d3aa4e4abd898c11d3
 fi
+# Kconfig accepts a path relative to srctree; drivers/Makefile prepends
+# srctree to KCONFIG_EXT_PREFIX, so an absolute prefix is invalid.
+vendor_rel="$(realpath --relative-to="$kernel" "$vendor")"
+case "$vendor_rel" in
+  /*) echo "KCONFIG_EXT_PREFIX must be relative to the kernel tree" >&2; exit 1 ;;
+esac
+for input in Kconfig.ext Makefile.ext; do
+    test -f "$kernel/$vendor_rel/$input"
+    test "$(realpath "$kernel/$vendor_rel/$input")" = "$(realpath "$vendor/$input")"
+done
+printf 'Kernel tree: %s\nDevice modules prefix: %s/\n' "$kernel" "$vendor_rel"
 flags=(
   -C "$kernel" O="$out" ARCH=arm64 LLVM=1 LLVM_IAS=1
   "ROOT_DIR=$ROOT_DIR"
-  "KCONFIG_EXT_PREFIX=$vendor/"
-  "DEVICE_MODULES_REL_DIR=../kernel/kernel_device_modules-6.6"
+  "KCONFIG_EXT_PREFIX=$vendor_rel/"
+  "DEVICE_MODULES_REL_DIR=$vendor_rel"
   "DEVCIE_MODULES_INCLUDE=-I$vendor/include -I$vendor/include/uapi"
 )
 make "${flags[@]}" olddefconfig
+# Record source reconstruction changes for ABI debugging; do not hide them.
+diff -u "$out/original.config" "$out/.config" > "$result/config-diff.txt" || test $? -eq 1
 grep -qx 'CONFIG_MODVERSIONS=y' "$out/.config"
 grep -qx 'CONFIG_TOUCHSCREEN_ICNL9916C=m' "$out/.config"
 test "$(make -s "${flags[@]}" kernelversion)" = 6.6.50

@@ -65,6 +65,7 @@ jobs:
           path: |
             compiler.txt
             chipone-build.log
+            chipone-output/config-diff.txt
             chipone-output/abi-report.txt
           if-no-files-found: warn
           retention-days: 14
