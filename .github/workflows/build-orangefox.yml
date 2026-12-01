@@ -136,17 +136,62 @@ jobs:
           grep -q '^TW_FRAMERATE := 60$' "$tree/BoardConfig.mk"
 
       - name: Install build dependencies
+        shell: bash
         run: |
-          sudo apt-get clean
-          sudo rm -rf /var/lib/apt/lists/*
-          sudo apt-get -o Acquire::Languages=none update
-          sudo apt-get -o Acquire::Languages=none install -y --no-install-recommends \
-            aria2 bc bison build-essential ccache curl flex g++-multilib \
-            gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses-dev \
-            lib32readline-dev lib32z1-dev libelf-dev liblz4-tool libncurses6 \
-            libncurses-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils \
-            lzop openjdk-11-jdk pngcrush repo rsync schedtool squashfs-tools \
+          set -euo pipefail
+          # Bypass the flaky runner-specific EC2 mirror list; keep Ubuntu's
+          # archive signature checks enabled on every fallback.
+          sources_dir="$(mktemp -d)"
+          chmod 755 "$sources_dir"
+          trap 'rm -rf "$sources_dir"' EXIT
+          . /etc/os-release
+          test "$VERSION_CODENAME" = noble
+          packages=(
+            aria2 bc bison build-essential ccache curl flex g++-multilib
+            gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses-dev
+            lib32readline-dev lib32z1-dev libelf-dev liblz4-tool libncurses6
+            libncurses-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils
+            lzop openjdk-11-jdk pngcrush repo rsync schedtool squashfs-tools
             xsltproc zip zlib1g-dev
+          )
+          apt_opts=(
+            -o "Dir::Etc::sourcelist=/dev/null"
+            -o "Dir::Etc::sourceparts=$sources_dir"
+            -o Acquire::Languages=none
+            -o Acquire::Retries=2
+            -o Acquire::http::Timeout=20
+            -o Acquire::https::Timeout=20
+            -o APT::Update::Error-Mode=any
+          )
+          sudo apt-get clean
+          installed=false
+          for mirror in \
+            https://archive.ubuntu.com/ubuntu \
+            https://azure.archive.ubuntu.com/ubuntu \
+            https://mirrors.edge.kernel.org/ubuntu; do
+            echo "::group::Install dependencies from $mirror"
+            printf '%s\n' \
+              'Types: deb' \
+              "URIs: $mirror" \
+              "Suites: $VERSION_CODENAME $VERSION_CODENAME-updates $VERSION_CODENAME-security $VERSION_CODENAME-backports" \
+              'Components: main restricted universe multiverse' \
+              'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' \
+              > "$sources_dir/ubuntu.sources"
+            sudo rm -rf /var/lib/apt/lists/*
+            if sudo apt-get "${apt_opts[@]}" update &&
+               sudo apt-get "${apt_opts[@]}" install -y --no-install-recommends "${packages[@]}"; then
+              installed=true
+              echo "::endgroup::"
+              break
+            fi
+            echo "::endgroup::"
+            echo "::warning::Ubuntu mirror failed: $mirror; trying another mirror"
+            sleep 5
+          done
+          if [ "$installed" != true ]; then
+            echo "::error::All Ubuntu package mirrors failed"
+            exit 1
+          fi
 
       - name: Sync OrangeFox sources
         env:
