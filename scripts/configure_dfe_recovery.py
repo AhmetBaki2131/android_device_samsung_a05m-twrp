@@ -52,7 +52,14 @@ for line in fstab_lines:
         added_vendor_ext4 = True
 assert fixed_data_fstab, "Expected /data f2fs length=-16384 entry in recovery.fstab"
 
-board_path.write_text(board.rstrip("\n") + "\n\n# DFE Neo test: do not import the ROM's unmodified on-disk fstab.\nTW_SKIP_ADDITIONAL_FSTAB := true\n")
+board_path.write_text(
+    board.rstrip("\n")
+    + "\n\n# DFE Neo test: do not import the ROM's unmodified on-disk fstab.\n"
+    + "TW_SKIP_ADDITIONAL_FSTAB := true\n"
+    + "# Exact Galaxy A05 (a05m) super partition dimensions from lpdump.\n"
+    + "BOARD_SUPER_PARTITION_SIZE := 9227468800\n"
+    + "BOARD_SAMSUNG_DYNAMIC_PARTITIONS_SIZE := 9221460192\n"
+)
 flags_path.write_text(flags)
 fstab_path.write_text("\n".join(out_fstab) + "\n")
 print(f"PASS: /data length=-16384 & FBE hint removed, /external_sd=auto, vendor_ext4_added={added_vendor_ext4}")
