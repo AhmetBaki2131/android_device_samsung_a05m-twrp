@@ -21,7 +21,7 @@ def validate_vbmeta(path):
     return data
 
 def write_package(out, name, files):
-    dest = out / (name + ".tar.md5")
+    dest = out / (name + ".tar")
     tmp = out / (name + ".tar.tmp")
     try:
         with tarfile.open(tmp, "w", format=tarfile.USTAR_FORMAT) as archive:
@@ -33,13 +33,8 @@ def write_package(out, name, files):
                 actual = archive.extractfile(source.name).read()
                 if actual != source.read_bytes():
                     raise SystemExit(f"Odin archive payload differs: {source.name}")
-        raw = tmp.read_bytes()
-        footer = (hashlib.md5(raw).hexdigest() + "  " + name + ".tar\n").encode()
-        with tmp.open("ab") as writer:
-            writer.write(footer)
-        assert tmp.read_bytes() == raw + footer
         tmp.replace(dest)
-        print(f"PASS: {dest.name}, verified payload(s) + Odin MD5")
+        print(f"PASS: {dest.name}, verified plain Odin USTAR payload(s) (no MD5 footer)")
     finally:
         if tmp.exists():
             tmp.unlink()

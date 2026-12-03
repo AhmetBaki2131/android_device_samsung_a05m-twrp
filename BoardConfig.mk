@@ -59,6 +59,9 @@ endif
 # Partitions
 BOARD_BOOTIMAGE_PARTITION_SIZE := 80740352
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
+# Exact Galaxy A05 (a05m) super partition dimensions from lpdump
+BOARD_SUPER_PARTITION_SIZE := 9227468800
+BOARD_SAMSUNG_DYNAMIC_PARTITIONS_SIZE := 9221460192
 
 # GKIs hack
 TW_LOAD_VENDOR_MODULES := "sec_cmd.ko chipone-tddi.ko gcore_tp.ko focaltech_tp.ko nt36528_tp.ko omnivision_tcm_core_module.ko"
