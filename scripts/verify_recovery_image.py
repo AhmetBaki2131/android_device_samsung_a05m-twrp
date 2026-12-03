@@ -137,10 +137,10 @@ def main():
     flags_lines = [line for data in flags_files for line in data.decode("utf-8", "replace").splitlines()
                    if line.split()[:1] == ["/data"]]
     require(flags_lines, "missing userdata entry in recovery twrp.flags")
-    require(all("length=-16384" in line and not re.search(
+    require(all("length=-16384" not in line and not re.search(
                 r"(?:fileencryption|forceencrypt|forcefdeorfbe|encryptable|metadata_encryption|keydirectory)=", line)
-                for line in flags_lines), "unexpected encryption hint or geometry in recovery twrp.flags")
-    print("PASS: recovery-only DFE Neo test fstab flags, original userdata geometry retained")
+                for line in flags_lines), "unexpected encryption hint or obsolete length=-16384 in recovery twrp.flags")
+    print("PASS: recovery-only DFE Neo fstab flags verified (no encryption hint, no obsolete length=-16384)")
     original_modules = TREE / "recovery/root/lib/modules"
     staged_tree = Path(sys.argv[2]) if len(sys.argv) > 2 else TREE
     staged = staged_tree / "recovery/root/lib/modules"
