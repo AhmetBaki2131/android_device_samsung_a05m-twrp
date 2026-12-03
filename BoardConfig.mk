@@ -82,7 +82,7 @@ BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
 # the 100 MB undersized placeholder in mt6768-common).
 BOARD_SUPER_PARTITION_SIZE := 9227468800
 BOARD_SAMSUNG_DYNAMIC_PARTITIONS_SIZE := 9221460192
-BOARD_SAMSUNG_DYNAMIC_PARTITIONS_PARTITION_LIST := system vendor product odm system_ext system_dlkm vendor_dlkm odm_dlkm
+BOARD_SAMSUNG_DYNAMIC_PARTITIONS_PARTITION_LIST := system vendor product odm system_ext vendor_dlkm odm_dlkm
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
 
 # The self-contained matching Linux 6.6.x kernel/module bundle is loaded once
