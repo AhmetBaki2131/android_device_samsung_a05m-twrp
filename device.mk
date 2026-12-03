@@ -23,6 +23,7 @@ include device/samsung/mt6768-common/mt6768.mk
 # partitions are described consistently.
 PRODUCT_COPY_FILES := $(filter-out \
     %:recovery/root/system/etc/twrp.flags \
+    %:recovery/root/system/etc/recovery.fstab \
     %:recovery/root/init.recovery.mt6768.rc, \
     $(PRODUCT_COPY_FILES))
 

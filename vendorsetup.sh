@@ -56,9 +56,8 @@ export OF_USE_MAGISKBOOT=1
 export OF_USE_MAGISKBOOT_FOR_ALL_PATCHES=1
 export OF_FORCE_PREBUILT_KERNEL=1
 
-# The inherited common tree disables crypto/FBE. Keep OrangeFox aligned with
-# that choice; the A05-specific twrp.flags must not advertise FBE either.
-export OF_DONT_PATCH_ENCRYPTED_DEVICE=1
+# Allow OrangeFox and DFE-NEO scripts full access to unencrypted/DFE workflows.
+export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
 
 # Apply the shared Samsung JDM patches once when building a full source tree.
 if [ -f "$COMMON_PATH/patches/01.TWRP-Samsung-JDM-Vibration.patch" ] && \

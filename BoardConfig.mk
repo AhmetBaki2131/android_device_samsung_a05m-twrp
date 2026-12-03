@@ -78,6 +78,12 @@ endif
 # Partitions
 BOARD_BOOTIMAGE_PARTITION_SIZE := 80740352
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 80740352
+# Exact Galaxy A05 (a05m) super partition dimensions from lpdump (overrides
+# the 100 MB undersized placeholder in mt6768-common).
+BOARD_SUPER_PARTITION_SIZE := 9227468800
+BOARD_SAMSUNG_DYNAMIC_PARTITIONS_SIZE := 9221460192
+BOARD_SAMSUNG_DYNAMIC_PARTITIONS_PARTITION_LIST := system vendor product odm system_ext system_dlkm vendor_dlkm odm_dlkm
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
 
 # The self-contained matching Linux 6.6.x kernel/module bundle is loaded once
 # through modules.load.recovery, independently of the installed ROM kernel.
